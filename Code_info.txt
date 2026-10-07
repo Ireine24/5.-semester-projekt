@@ -1,3 +1,5 @@
+Opret først virtual envoirment lokalt på jeres PC. VIGTIGT!!!!!!!!!! brug venv, så at vi alle bruger det samme type envooirment (dette kan ikke overføres via github)
+
 For at installere pakker skriv i terminal: pip install -r requirements.txt
 
 __init__.py filerne:
