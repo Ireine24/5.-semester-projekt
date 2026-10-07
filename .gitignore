@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+
+# Udelukker:
+# - .venv/: Virtuelt miljø med eksterne pakker (fylder for meget; genopbygges via requirements.txt).
+# - __pycache__/ & *.pyc: Autogenereret cache og kørselsspecifik bytecode fra Python.
+# - .vscode/: Lokale editor-indstillinger, så andres opsætning ikke overskrives.
+#*.pyc udelukker kompileret Python-kode (bytecode). Når man kører et Python-program, opretter maskinen automatisk disse filer for at starte hurtigere næste gang. De ignoreres, fordi de er maskingenererede, fylder unødigt og genopbygges automatisk på den enkelte computer.
