@@ -1,0 +1,6 @@
+For at installere pakker skriv i terminal: pip install -r requirements.txt
+
+__init__.py fortæller Python, at mappen skal behandles som en pakke (et modul).
+Filen markerer mappen, så Python tillader, at man kan importere kode på tværs af mapperne – for eksempel med linjer som:
+from model.mri_model import MRIModel
+
