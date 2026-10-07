@@ -28,6 +28,8 @@ def main():
     # og luk programmet ordentligt ned, når vinduet lukkes
     sys.exit(app.exec())
 
+    print("Hello World!") #Test for at se om koden kører
+
 
 # Sørger for, at koden kun eksekveres, hvis filen startes direkte (og ikke hvis den importeres)
 if __name__ == "__main__":
