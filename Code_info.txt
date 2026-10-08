@@ -1,3 +1,5 @@
+Opret først virtual envoirment lokalt på jeres PC. VIGTIGT!!!!!!!!!! brug venv, så at vi alle bruger det samme type envooirment (dette kan ikke overføres via github)
+
 For at installere pakker skriv i terminal: pip install -r requirements.txt
 
 __init__.py filerne:
@@ -12,7 +14,7 @@ Tunge afhængigheder og miljøer (f.eks. .venv/), så projektet ikke fylder unø
 Midlertidige computer-genererede filer (f.eks. cache som __pycache__/ og *.pyc).
 Lokale opsætninger eller følsomme data (f.eks. kodeeditor-indstillinger i .vscode/ eller adgangskoder/API-nøgler).
 
-main
+main.py filen:
     - Alt kode køres her igennem, altså instanser af mapperne fra mvc, og initialiseringen af pyqt6 altså selve appenb
 
 Mapperne:
