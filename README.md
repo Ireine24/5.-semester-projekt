@@ -6,7 +6,7 @@ We make branches for changes, we don't work in MAIN
 We overwrite main manually
 
 ---------------------------------- Authors ----------------------------------
-Camilla Birksted Rasmussen
+Camilla Bliksted Rasmussen
 Isac Jensen Reinerstedt
 Joanna Lilly Juncher
 Karen Højmose Schnabel
