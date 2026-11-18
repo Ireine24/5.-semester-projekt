@@ -7,7 +7,7 @@ from PyQt6.QtWidgets import (
 )
 
 
-class PatientInformation(QWidget):
+class PatientInformationView(QWidget):
     def __init__(self):
         super().__init__()
 

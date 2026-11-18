@@ -4,7 +4,7 @@ from PyQt6.QtWidgets import QApplication, QPushButton
 
 # 1. Importer klasserne fra mapperne (mappenavn.filnavn import klassenavn)
 from model.db_handler import DBHandler
-from view.mainview import MainView
+from view.MainView import MainView
 from controller.maincontroller import MainController
 
 

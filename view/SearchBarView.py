@@ -6,7 +6,7 @@ from PyQt6.QtWidgets import (
 )
 
 
-class SearchBar(QFrame):
+class SearchBarView(QFrame):
     def __init__(self):
         super().__init__()
 

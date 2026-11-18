@@ -6,8 +6,8 @@ from PyQt6.QtWidgets import (
     QVBoxLayout
 )
 
-from view.patientinformation import PatientInformation
-from view.searchbar import SearchBar
+from view.PatientInformationView import PatientInformationView
+from view.SearchBarView import SearchBarView
 
 
 class MainView(QMainWindow):
@@ -36,21 +36,19 @@ class MainView(QMainWindow):
         # Venstre side
         left_layout = QVBoxLayout()
 
-        self.search_bar = SearchBar()
+        self.search_bar = SearchBarView()
         self.search_bar.search_input.setText("Patient ID: 21")
         self.search_bar.setFixedWidth(400)
 
         self.search_input = QLineEdit()
         self.search_input.setFixedWidth(300)
 
-        patient_panel = PatientInformation()
+        patient_panel = PatientInformationView()
 
         left_layout.addWidget(self.search_bar)
         left_layout.addWidget(patient_panel)
-
         main_layout.addLayout(left_layout)
 
         # Tom plads til resten af UI'et
         main_layout.addStretch()
-
         central_widget.setLayout(main_layout)
