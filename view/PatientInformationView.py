@@ -17,13 +17,41 @@ class PatientInformationView(QWidget):
         layout = QVBoxLayout()
 
         # Overskrift
-        title = QLabel("Patient Information")
+        title = QLabel("            Patient Information")
+        title.setStyleSheet("""
+                    font-size: 14px;
+                    font-weight: bold;
+                    color: #333333;
+                """)
 
         # Patient data
-        patient_id = QLabel("ID: mathias lugter")
-        age = QLabel("Age: grim")
-        gender = QLabel("Gender: flodhest")
-        exams = QLabel("Examinations: 50")
+        patient_id = QLabel("      ID: xxxxx")
+        patient_id.setStyleSheet("""
+            font-size: 14px;
+            font-weight: bold;
+            color: #333333;
+        """)
+        
+        age = QLabel("      Age: xxxxxxxxxxxxx")
+        age.setStyleSheet("""
+                    font-size: 14px;
+                    font-weight: bold;
+                    color: #333333;
+                """)
+        
+        gender = QLabel("      Gender: xxxxxxxxxxxx")
+        gender.setStyleSheet("""
+                    font-size: 14px;
+                    font-weight: bold;
+                    color: #333333;
+                """)
+        
+        examinations = QLabel("      Examinations: xxxxxxx")
+        examinations.setStyleSheet("""
+                    font-size: 14px;
+                    font-weight: bold;
+                    color: #333333;
+                """)
 
         # Notes
         notes_label = QLabel("Notes")
@@ -44,7 +72,7 @@ class PatientInformationView(QWidget):
         layout.addWidget(patient_id)
         layout.addWidget(age)
         layout.addWidget(gender)
-        layout.addWidget(exams)
+        layout.addWidget(examinations)
         layout.addSpacing(20)
 
         layout.addWidget(notes_label)
@@ -54,4 +82,4 @@ class PatientInformationView(QWidget):
         self.setLayout(layout)
 
         # Fast bredde som i mockuppet
-        self.setFixedWidth(250)
+        self.setFixedWidth(300)

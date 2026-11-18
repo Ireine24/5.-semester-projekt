@@ -1,9 +1,4 @@
-from PyQt6.QtWidgets import (
-    QFrame,
-    QHBoxLayout,
-    QLineEdit,
-    QPushButton
-)
+from bibli import *
 
 
 class SearchBarView(QFrame):
@@ -32,16 +27,26 @@ class SearchBarView(QFrame):
             }
         """)
 
+
         layout = QHBoxLayout()
 
         self.search_input = QLineEdit()
-        self.search_input.setPlaceholderText("Patient ID")
+        self.search_input.setPlaceholderText("Patient ID      🔍")
+        self.search_input.setFixedWidth(180)  # Gør feltet lidt bredere, nu knappen er væk
 
-        self.search_button = QPushButton("⌕")
-        self.search_button.setFixedWidth(20)
-
-
+        # Tilføj KUN søgefeltet til dit layout (fjern koden for knappen)
         layout.addWidget(self.search_input)
-        layout.addWidget(self.search_button)
+
+        # fylder resten af topbaren
+        layout.addStretch()
+
+        # vinduesknapper
+        self.min_btn = QPushButton("−")
+        self.max_btn = QPushButton("□")
+        self.close_btn = QPushButton("×")
+
+        for btn in [self.min_btn, self.max_btn, self.close_btn]:
+            btn.setFixedSize(25, 25)
+            layout.addWidget(btn)
 
         self.setLayout(layout)
