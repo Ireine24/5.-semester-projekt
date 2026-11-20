@@ -34,7 +34,8 @@ class MainView(QMainWindow):
 
         # Hovedlayout
         main_layout = QHBoxLayout()
-
+        main_layout.setSpacing(0)
+        
         # oprette linjer der sepererer de forskellige ting i mainview
         separator1 = QFrame()
         separator1.setFrameShape(QFrame.Shape.VLine)
@@ -60,6 +61,7 @@ class MainView(QMainWindow):
 # --------------------------------------------------------------------------
 # Venstre side
         left_layout = QVBoxLayout()
+        left_layout.setContentsMargins(0, 0, 0, 0)
         patient_panel = PatientInformationView()
         left_layout.addWidget(patient_panel)
 
@@ -68,6 +70,8 @@ class MainView(QMainWindow):
         # Midten
         middle_layout = QVBoxLayout()
         header_layout = QHBoxLayout()
+        middle_layout.setContentsMargins(0, 0, 0, 0)
+
 
         title = QLabel("Radiomics")
         title.setStyleSheet("""
@@ -130,7 +134,7 @@ class MainView(QMainWindow):
 # --------------------------------------------------------------------------
 # Højre side
         right_layout = QVBoxLayout()
-
+        right_layout.setContentsMargins(0, 0, 0, 0)
         self.mri_panel = MRIPanelView()
 
         right_layout.addWidget(self.mri_panel)
@@ -149,4 +153,4 @@ class MainView(QMainWindow):
         main_layout.addWidget(separator1)
         main_layout.addLayout(middle_layout, 6)
         main_layout.addWidget(separator2)
-        main_layout.addLayout(right_layout, 1)
+        main_layout.addLayout(right_layout, 2)

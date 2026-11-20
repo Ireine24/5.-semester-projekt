@@ -7,22 +7,31 @@ class MRIPanelView(QFrame):
 
         layout = QVBoxLayout()
 
+
+        line = QFrame()
+        line.setFrameShape(QFrame.Shape.HLine)
+        line.setFrameShadow(QFrame.Shadow.Plain)
+        line.setFixedHeight(1)
+        line.setStyleSheet("""
+            QFrame {
+                background-color: black;
+                border: none;
+            }
+        """)
+
         self.mri_sequence = MRISequencePanel()
         self.probability = ProbabilityPanel()
         self.stage = StagePanel()
 
         layout.addWidget(self.mri_sequence)
+        layout.addWidget(line)
         layout.addWidget(self.probability)
         layout.addWidget(self.stage)
         layout.addStretch()
 
         self.setLayout(layout)
 
-    def create_separator(self):
-        line = QFrame()
-        line.setFrameShape(QFrame.Shape.HLine)
-        line.setFrameShadow(QFrame.Shadow.Sunken)
-        return line
+   
 
 
 class MRISequencePanel(QFrame):
@@ -32,6 +41,7 @@ class MRISequencePanel(QFrame):
         layout = QVBoxLayout()
 
         title = QLabel("MRI SEQUENCE")
+
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.ssfse_btn = QPushButton("SSFSE")
@@ -41,6 +51,32 @@ class MRISequencePanel(QFrame):
         layout.addWidget(self.ssfse_btn)
         layout.addWidget(self.fiesta_btn)
 
+        buttons = [
+                self.ssfse_btn,
+                self.fiesta_btn,
+         ]
+ 
+        for btn in buttons:
+            btn.setFixedSize(200, 30)
+ 
+            btn.setStyleSheet("""
+                 QPushButton {
+                     border: 1px solid gray;
+                     background-color: white;
+                     font-size: 18px;
+                     font-weight: bold;
+                     text-align: center;
+                 }
+ 
+                 QPushButton:hover {
+                     background-color: #f0f0f0;
+                 }
+ 
+                 QPushButton:pressed {
+                     background-color: #e0e0e0;
+                 }
+            """)
+        
         self.setLayout(layout)
 
 
