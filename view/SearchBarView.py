@@ -40,13 +40,4 @@ class SearchBarView(QFrame):
         # fylder resten af topbaren
         layout.addStretch()
 
-        # vinduesknapper
-        self.min_btn = QPushButton("−")
-        self.max_btn = QPushButton("□")
-        self.close_btn = QPushButton("×")
-
-        for btn in [self.min_btn, self.max_btn, self.close_btn]:
-            btn.setFixedSize(25, 25)
-            layout.addWidget(btn)
-
         self.setLayout(layout)

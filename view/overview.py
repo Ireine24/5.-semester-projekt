@@ -32,6 +32,7 @@ class CategoryOverview(QFrame):
 
         layout = QHBoxLayout()
 
+
         self.fibrosis_btn = QPushButton("Fibrosis\n0%")
         self.exocrine_btn = QPushButton("Eksokrine tissue\n-15%")
         self.endocrine_btn = QPushButton("Endokrine tissue\n+10%")
@@ -40,8 +41,56 @@ class CategoryOverview(QFrame):
         layout.addWidget(self.fibrosis_btn)
         layout.addWidget(self.exocrine_btn)
         layout.addWidget(self.endocrine_btn)
+        layout.setSpacing(40)
 
         self.setLayout(layout)
+
+
+        self.fibrosis_btn.clicked.connect(
+            lambda: self.categorySelected.emit("fibrosis")
+        )
+        self.exocrine_btn.clicked.connect(
+            lambda: self.categorySelected.emit("exocrine")
+        )
+        self.endocrine_btn.clicked.connect(
+            lambda: self.categorySelected.emit("endocrine")
+        )
+
+        buttons = [
+            self.fibrosis_btn,
+            self.exocrine_btn,
+            self.endocrine_btn,
+        ]
+
+        for btn in buttons:
+            btn.setFixedSize(180, 90)
+
+            btn.setStyleSheet("""
+                QPushButton {
+                    border: 1px solid gray;
+                    background-color: white;
+                    font-size: 18px;
+                    font-weight: bold;
+                    text-align: center;
+                }
+
+                QPushButton:hover {
+                    background-color: #f0f0f0;
+                }
+
+                QPushButton:pressed {
+                    background-color: #e0e0e0;
+                }
+            """)
+
+
+        layout = QHBoxLayout()
+       
+        
+        layout.setContentsMargins(40, 20, 40, 20)
+
+
+
 
 
 class TimelineGraph(QFrame):
@@ -53,7 +102,6 @@ class TimelineGraph(QFrame):
         title = QLabel("TIMELINE OF CATEGORIES")
         graph_placeholder = QLabel("Graf kommer her")
 
-        graph_placeholder.setMinimumHeight(250)
         graph_placeholder.setStyleSheet(
             "border: 1px solid black;"
         )
@@ -61,6 +109,8 @@ class TimelineGraph(QFrame):
         layout.addWidget(title)
         layout.addWidget(graph_placeholder)
         graph_placeholder.setMinimumHeight(300)
+        graph_placeholder.setMaximumWidth(400)
+
         self.setLayout(layout)
 
 
