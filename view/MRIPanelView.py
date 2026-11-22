@@ -46,6 +46,7 @@ class MRISequencePanel(QFrame):
 
         self.ssfse_btn = QPushButton("SSFSE")
         self.fiesta_btn = QPushButton("FIESTA")
+        layout.setAlignment(Qt.AlignmentFlag.AlignCenter) #centers all in the widget
 
         layout.addWidget(title)
         layout.addWidget(self.ssfse_btn)
@@ -76,7 +77,10 @@ class MRISequencePanel(QFrame):
                      background-color: #e0e0e0;
                  }
             """)
-        
+
+
+       
+
         self.setLayout(layout)
 
 

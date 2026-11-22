@@ -2,7 +2,7 @@ import sys
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtWidgets import QApplication, QPushButton
 
-# 1. Importer klasserne fra mapperne (mappenavn.filnavn import klassenavn)
+# imports classes from the folders
 from model.db_handler import DBHandler
 from view.MainView import MainView
 from controller.MainController import MainController
@@ -10,7 +10,7 @@ from controller.MainController import MainController
 
 
 def main():
-    # 2. Opret selve PyQt-applikationen (nødvendig for at håndtere UI-events og input)
+    # creates PyQt-applikationen 
     
     app = QApplication(sys.argv)
 
@@ -25,6 +25,6 @@ def main():
     window = QPushButton("Push Me")
     window.show()
 
-# Sørger for, at koden kun eksekveres, hvis filen startes direkte (og ikke hvis den importeres)
+# all code will only be executeted and app startet if startet from main
 if __name__ == "__main__":
     main()
