@@ -7,15 +7,15 @@ class OverView(QWidget):
 
         main_layout = QVBoxLayout(self)
         main_layout.setSpacing(15)
-        # Sæt evt. venstre/højre margin til 0, hvis stregen skal røre de lodrette streger helt
-        # main_layout.setContentsMargins(0, 10, 0, 10)
+     
+    
         main_layout.setContentsMargins(0, 10, 0, 10)
 
-        # Kun category_overview begrænses i bredden og centreres
+        # category wicth
         self.category_overview = CategoryOverview()
         self.category_overview.setMaximumWidth(1200)
 
-        # Vandret separator
+        # horisontal separator
         line = QFrame()
         line.setFrameShape(QFrame.Shape.HLine)
         line.setFrameShadow(QFrame.Shadow.Plain)
@@ -29,7 +29,7 @@ class OverView(QWidget):
 
         self.timeline_graph = TimelineGraph()
 
-        # Tilføj direkte til main_layout
+        # adds to main_layout
         main_layout.addWidget(
             self.category_overview,
             alignment=Qt.AlignmentFlag.AlignHCenter

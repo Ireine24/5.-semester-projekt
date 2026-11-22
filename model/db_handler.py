@@ -5,7 +5,7 @@ from pathlib import Path
 
 class DBHandler:
     def __init__(self):
-        self.db_path = Path("data/patients.db")
+        self.db_path = Path("dataset.db")
         self.init_db()
 
     def init_db(self):

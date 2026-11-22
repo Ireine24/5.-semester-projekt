@@ -29,14 +29,17 @@ class MainView(QMainWindow):
             }
         """)
 
+        #Creates an empty QWidget container and sets it as the main content area of the window.
+        # everything else will be added inside the main content area
         central_widget = QWidget()
         self.setCentralWidget(central_widget)
 
-        # Hovedlayout
+        # Main layout is the base layout and decides how all widgets/layouts are placed inside the central widget
+        #QHBoxLayout makes i possible to automatically place boxes in the layout with some content
         main_layout = QHBoxLayout()
         main_layout.setSpacing(0)
         
-        # oprette linjer der sepererer de forskellige ting i mainview
+        # makes the lines, between sections, wich will be included later
         separator1 = QFrame()
         separator1.setFrameShape(QFrame.Shape.VLine)
         separator2 = QFrame()
@@ -44,8 +47,8 @@ class MainView(QMainWindow):
 
 
 # --------------------------------------------------------------------------
-# Searchbar øverst
-
+# makes searchbar object searchbar from searchbar class
+# Searchbar on top of everything else
 
         self.search_bar = SearchBarView()
         main_window_layout = QVBoxLayout()
@@ -54,12 +57,12 @@ class MainView(QMainWindow):
         main_window_layout.addLayout(upper_layout)
 
 # --------------------------------------------------------------------------
-# Indhold under searchbar
+# All code/sections with
 # --------------------------------------------------------------------------
 
 
 # --------------------------------------------------------------------------
-# Venstre side
+# left side section
         left_layout = QVBoxLayout()
         left_layout.setContentsMargins(0, 0, 0, 0)
         patient_panel = PatientInformationView()
@@ -67,12 +70,12 @@ class MainView(QMainWindow):
 
 # --------------------------------------------------------------------------
 
-        # Midten
+        # middle section
         middle_layout = QVBoxLayout()
         header_layout = QHBoxLayout()
         middle_layout.setContentsMargins(0, 0, 0, 0)
 
-
+        #titel in middle section
         title = QLabel("Radiomics")
         title.setStyleSheet("""
             font-size: 28px;
@@ -80,50 +83,65 @@ class MainView(QMainWindow):
         """)
         title.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
 
+        #creates the objects from the classes in overview and explore scripts
         self.overview_page = OverView()
         self.explore_page = ExploreView()
         self.stacked_widget = QStackedWidget()
         self.stacked_widget.addWidget(self.overview_page)
         self.stacked_widget.addWidget(self.explore_page)
 
+
+        #makes two buttons
         self.overview_btn = QPushButton("Overview")
         self.explore_btn = QPushButton("Explore")
 
-        self.overview_btn.setStyleSheet("""
-            QPushButton {
-                background-color: white;
-                border: 1px solid gray;
-                padding: 10px 30px;
-                font-weight: bold;
-            }
-        """)
+        # Only one page clicked at a time
+        self.nav_group = QButtonGroup(self)
+        self.nav_group.setExclusive(True)
 
-        self.explore_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #1a1a6b;
-                color: white;
-                border: 1px solid gray;
-                padding: 10px 30px;
-                font-weight: bold;
-            }
-        """)
 
-# 1. Saml titel og knapper på samme linje
+        #buttons format and make buttons turn buttons blue if true(clicked) and change back to white if false (not clicked)
+        for btn in [self.overview_btn, self.explore_btn]:
+            btn.setCheckable(True) #makes the buttons remember if its clicked/checked or not. 
+            btn.setFixedWidth(200) #same size boxes
+            btn.setStyleSheet(""" 
+                QPushButton {
+                    background-color: #1d1a7a;  
+                    color: white;
+                    border: 1px solid gray;
+                    padding: 10px 30px;
+                    font-size: 18px;
+                    font-weight: bold;
+                }
+
+                QPushButton:checked {
+                    background-color: white;
+                    color: black;
+                }
+            """)
+            self.nav_group.addButton(btn)
+
+        # first page always overview
+            self.overview_btn.setChecked(True) 
+
+# titles on same line
         header_layout.addWidget(title)
-        header_layout.addSpacing(20)  # Lidt luft mellem "Radiomics" og knapperne
+        header_layout.addSpacing(20)  # space between radiomis title and buttons
         header_layout.addWidget(self.overview_btn)
         header_layout.addWidget(self.explore_btn)
-        header_layout.addStretch()    # Skubber det hele til venstre
+        header_layout.addStretch()    # makes everything go left
 
-# 2. Vandret linje under headeren
+# line under header
         line = QFrame()
         line.setFrameShape(QFrame.Shape.HLine)
 
-# 3. Tilføj til middle_layout i den rigtige rækkefølge
+# goes under middle layout section
         middle_layout.addLayout(header_layout)
         middle_layout.addWidget(line)
         middle_layout.addWidget(self.stacked_widget)
 
+# makes the app go to the selected page overview og explore
+# lambda makes app stay on selected button connected to either overview or explore. page not selectet dont run in background
         self.overview_btn.clicked.connect(
             lambda: self.stacked_widget.setCurrentWidget(self.overview_page)
         )
@@ -132,7 +150,7 @@ class MainView(QMainWindow):
         )
 
 # --------------------------------------------------------------------------
-# Højre side
+# right side section
         right_layout = QVBoxLayout()
         right_layout.setContentsMargins(0, 0, 0, 0)
         self.mri_panel = MRIPanelView()
@@ -140,14 +158,14 @@ class MainView(QMainWindow):
         right_layout.addWidget(self.mri_panel)
 
 # --------------------------------------------------------------------------
-# Tilføjer alt venstre, midt og højre indholdet under searchbaren
+# adds all left, middle and right section under searchbar
         main_window_layout.addLayout(main_layout)
 
-# Sæt layout på central widget
+# putts all layout on central widget
         central_widget.setLayout(main_window_layout)
 
 # --------------------------------------------------------------------------
-# Dette er linjerne mellem venstre, midt og højre dele/kasser som er lavet ovenover
+# sizes of sections and seperaters/lines between the sections
 
         main_layout.addLayout(left_layout, 4)
         main_layout.addWidget(separator1)

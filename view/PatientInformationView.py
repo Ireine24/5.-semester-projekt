@@ -16,7 +16,7 @@ class PatientInformationView(QWidget):
     def setup_ui(self):
         layout = QVBoxLayout()
 
-        # Overskrift
+        # title
         title = QLabel("            Patient Information")
         title.setStyleSheet("""
                     font-size: 14px;

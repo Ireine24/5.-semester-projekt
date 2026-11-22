@@ -32,12 +32,11 @@ class SearchBarView(QFrame):
 
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText("Patient ID      🔍")
-        self.search_input.setFixedWidth(180)  # Gør feltet lidt bredere, nu knappen er væk
+        self.search_input.setFixedWidth(180)  # searchbar width
 
-        # Tilføj KUN søgefeltet til dit layout (fjern koden for knappen)
+        # Adds search_input
         layout.addWidget(self.search_input)
 
-        # fylder resten af topbaren
+        # filla rest of topbar
         layout.addStretch()
-
         self.setLayout(layout)
