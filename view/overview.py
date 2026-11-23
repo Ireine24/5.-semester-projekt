@@ -4,7 +4,7 @@ from bibli import *
 class OverView(QWidget):
     def __init__(self):
         super().__init__()
-
+    
         main_layout = QVBoxLayout(self)
         main_layout.setSpacing(15)
      
@@ -42,8 +42,10 @@ class CategoryOverview(QFrame):
     def __init__(self):
         super().__init__()
 
-        layout = QHBoxLayout()
+       
 
+    
+        layout = QHBoxLayout()
 
         self.fibrosis_btn = QPushButton("Fibrosis\n0%")
         self.exocrine_btn = QPushButton("Eksokrine tissue\n-15%")
@@ -57,7 +59,7 @@ class CategoryOverview(QFrame):
 
         self.setLayout(layout)
 
-
+        #stays on clicked button page
         self.fibrosis_btn.clicked.connect(
             lambda: self.categorySelected.emit("fibrosis")
         )
@@ -95,11 +97,7 @@ class CategoryOverview(QFrame):
                 }
             """)
 
-
         layout = QHBoxLayout()
-
-       
-        
         layout.setContentsMargins(0, 20, 20, 0)
 
 
@@ -122,7 +120,7 @@ class TimelineGraph(QFrame):
         layout.addWidget(title)
         layout.addWidget(graph_placeholder)
         graph_placeholder.setMinimumHeight(300)
-        graph_placeholder.setMaximumWidth(400)
+        graph_placeholder.setMaximumWidth(500)
 
         self.setLayout(layout)
 

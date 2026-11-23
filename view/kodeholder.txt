@@ -54,3 +54,21 @@
                 font-weight: bold;
             }
         """)
+
+
+
+         self.current_sequence = "SSFSE"
+
+        self.overview_bar = OverView(self.current_sequence)
+
+        self.mri_panel = MRIPanelView()
+        self.mri_panel.ssfse_clicked.connect(
+            lambda: self.change_sequence("SSFSE")
+        )
+        self.mri_panel.fiesta_clicked.connect(
+            lambda: self.change_sequence("FIESTA")
+        )
+
+    def change_sequence(self, sequence):
+        self.current_sequence = sequence
+        self.overview_bar.set_sequence(sequence)

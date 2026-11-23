@@ -1,6 +1,7 @@
 from bibli import *
 
 from view.PatientInformationView import PatientInformationView
+from view.PatientInformationView import NotePanel
 from view.SearchBarView import SearchBarView
 from view.OverView import OverView
 from view.OverView import CategoryOverview
@@ -65,9 +66,13 @@ class MainView(QMainWindow):
 # left side section
         left_layout = QVBoxLayout()
         left_layout.setContentsMargins(0, 0, 0, 0)
-        patient_panel = PatientInformationView()
-        left_layout.addWidget(patient_panel)
+        left_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
+        patient_panel = PatientInformationView()
+        note_panel = NotePanel()
+
+        left_layout.addWidget(patient_panel)
+        left_layout.addWidget(note_panel)
 # --------------------------------------------------------------------------
 
         # middle section
@@ -82,6 +87,7 @@ class MainView(QMainWindow):
             font-weight: bold;
         """)
         title.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+
 
         #creates the objects from the classes in overview and explore scripts
         self.overview_page = OverView()
@@ -135,9 +141,27 @@ class MainView(QMainWindow):
         line = QFrame()
         line.setFrameShape(QFrame.Shape.HLine)
 
-# goes under middle layout section
+# goes under the header(RADIOMICS LABEL, AND OVERVIEW/EXPLORE labels) in the middle layout section
+        self.date_label = QLabel(
+            "CHANGES FROM 01/06/2026 to 11/10/2026"
+        )
+
+        self.date_label.setAlignment(
+        Qt.AlignmentFlag.AlignCenter
+        )
+        self.date_label.setStyleSheet("""
+            color: black;
+            font-size: 16px;
+            font-weight: bold;
+        
+        """)
+        middle_layout = QVBoxLayout()
+          
+          
         middle_layout.addLayout(header_layout)
         middle_layout.addWidget(line)
+        middle_layout.addSpacing(45)
+        middle_layout.addWidget(self.date_label)
         middle_layout.addWidget(self.stacked_widget)
 
 # makes the app go to the selected page overview og explore
@@ -167,8 +191,8 @@ class MainView(QMainWindow):
 # --------------------------------------------------------------------------
 # sizes of sections and seperaters/lines between the sections
 
-        main_layout.addLayout(left_layout, 4)
+        main_layout.addLayout(left_layout, 23)
         main_layout.addWidget(separator1)
-        main_layout.addLayout(middle_layout, 6)
+        main_layout.addLayout(middle_layout, 68)
         main_layout.addWidget(separator2)
-        main_layout.addLayout(right_layout, 2)
+        main_layout.addLayout(right_layout, 20)

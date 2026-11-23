@@ -78,9 +78,6 @@ class MRISequencePanel(QFrame):
                  }
             """)
 
-
-       
-
         self.setLayout(layout)
 
 
