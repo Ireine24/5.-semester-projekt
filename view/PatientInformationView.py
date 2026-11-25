@@ -145,7 +145,7 @@ class Note(QFrame):
         
      
         for btn in buttons:
-            btn.setFixedSize(80, 40)
+            btn.setFixedSize(80, 30)
  
             btn.setStyleSheet("""
                 QPushButton {
@@ -167,16 +167,18 @@ class Note(QFrame):
 
 
         button_layout = QHBoxLayout()
+
         button_layout.addWidget(self.save_button)
         button_layout.addWidget(self.submit_button)
         button_layout.addWidget(self.cancel_button)
 
-        self.note_input.setFixedHeight(150)
-        self.signature.setFixedHeight(50)
+        self.note_input.setFixedHeight(110)
+        self.signature.setFixedHeight(30)
 
-        main_layout.addWidget(self.signature)       # over det buttons
+        main_layout.addStretch()  # Skubber alt ned i bunden
+        main_layout.addWidget(self.signature)
         main_layout.addWidget(self.note_input)
-        main_layout.addLayout(button_layout)        # under the buttons
+        main_layout.addLayout(button_layout)  # under the buttons
 
         self.setLayout(main_layout)
 
