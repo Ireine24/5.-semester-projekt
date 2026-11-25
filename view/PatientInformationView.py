@@ -63,31 +63,51 @@ class PatientInformationView(QWidget):
         self.setFixedWidth(250)
         self.setFixedHeight(150)
 
-class NotePanel(QFrame):
+
+class PreviousNote(QFrame):
+    def __init__(self):
+            super().__init__()
+    
+            self.setup_ui()
+    
+    def setup_ui(self):
+            layout = QVBoxLayout()
+    
+            # title
+            title = QLabel("PreviousNotes")
+            title.setStyleSheet("""
+                        font-size: 14px;
+                        font-weight: bold;
+                        color: #333333;
+                    """)
+    
+            layout.addWidget(title)
+            layout.addSpacing(20)
+            self.setLayout(layout)
+            layout.addStretch()   # skubber evt. efterfølgende widgets ned
+
+            # Fast bredde som i mockuppet
+            self.setFixedWidth(250)
+            self.setFixedHeight(200)
+
+      
+
+class Note(QFrame):
     def __init__(self):
         super().__init__()
 
         self.setFrameShape(QFrame.Shape.StyledPanel)
 
-        layout = QVBoxLayout()
+        main_layout = QVBoxLayout()
 
-        self.notes_label = QLabel("Previous notes")
-        self.notes_label.setAlignment(
-            Qt.AlignmentFlag.AlignCenter
-        )
 
-        self.notes_label.setStyleSheet("""
-        color: black;
-        font-size: 16px;
-        font-weight: bold;
-        """)
 
         # add note buttom of left section
         self.note_input = QTextEdit()
 
         self.note_input.setStyleSheet("""
             QTextEdit {
-            border: 2px solid black;
+            border: 1px solid gray;
             background-color: white;
             color: black;
             }
@@ -95,56 +115,65 @@ class NotePanel(QFrame):
         
         self.note_input.setPlaceholderText("Add note")
 
-        self.save_button = QPushButton("save note")
-        self.save_button.setStyleSheet("""
-            QPushButton {
-            border: 2px solid black;
+
+        # add note buttom of left section
+        self.signature = QTextEdit()
+        
+        self.signature.setStyleSheet("""
+            QTextEdit {
+            border: 1px solid gray;
             background-color: white;
             color: black;
             }
         """)
 
+        self.signature.setPlaceholderText("Add signature")
+
         self.cancel_button = QPushButton("cancel")
-        self.cancel_button.setStyleSheet("""
-                    QPushButton {
-                    border: 2px solid black;
-                    background-color: white;
-                    color: black;
-                    }
-                """)
-
+        self.save_button = QPushButton("save note")
         self.submit_button = QPushButton("submit")
-        self.submit_button.setStyleSheet("""
-            QPushButton {
-            border: 2px solid black;
-            background-color: white;
-            color: black;
-                    }
-        """)
 
-        # existing notes
-        notes_previous= QLabel("""
+        buttons = [
+            self.save_button,
+            self.cancel_button,
+            self.submit_button,
+        ]
 
-            02-06-2026 (IJR)​
-            New treatment to stabilize fibrosis started.​
+        
+     
+        for btn in buttons:
+            btn.setFixedSize(80, 40)
+ 
+            btn.setStyleSheet("""
+                QPushButton {
+                    border: 1px solid gray;
+                    background-color: white;
+                    font-size: 10px;
+                    font-weight: bold;
+                    text-align: center;
+                }
+ 
+                QPushButton:hover {
+                    background-color: #f0f0f0;
+                }
+ 
+                QPushButton:pressed {
+                    background-color: #e0e0e0;
+                }
+            """) 
 
-            06-07-2025 (CBR)
-            Fibrosis has increased
 
-            21-08-2024 (MHB)​
-            Early CP.
-        """)
+        button_layout = QHBoxLayout()
+        button_layout.addWidget(self.save_button)
+        button_layout.addWidget(self.submit_button)
+        button_layout.addWidget(self.cancel_button)
 
-        layout.addWidget(self.notes_label)
-        layout.addWidget(self.notes_label)
-        layout.addWidget(notes_previous)
+        self.note_input.setFixedHeight(150)
+        self.signature.setFixedHeight(50)
 
-        layout.addStretch()
+        main_layout.addWidget(self.signature)       # over det buttons
+        main_layout.addWidget(self.note_input)
+        main_layout.addLayout(button_layout)        # under the buttons
 
-        layout.addWidget(self.note_input)
-        layout.addWidget(self.save_button)
-        layout.addWidget(self.cancel_button)
-        layout.addWidget(self.submit_button)
-
-        self.setLayout(layout)
+        self.setLayout(main_layout)
 

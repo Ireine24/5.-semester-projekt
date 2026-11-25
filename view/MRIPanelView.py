@@ -140,3 +140,7 @@ class StagePanel(QFrame):
         self.setLayout(layout)
 
 
+
+
+
+
