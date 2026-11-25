@@ -53,6 +53,8 @@ class MainView(QMainWindow):
 
         self.search_bar = SearchBarView()
         main_window_layout = QVBoxLayout()
+        #Remove the default margin around the main window, allowing widgets to extend to the edges of the window.
+        main_window_layout.setContentsMargins(0, 0, 0, 0) 
         upper_layout = QHBoxLayout()
         upper_layout.addWidget(self.search_bar)
         main_window_layout.addLayout(upper_layout)
