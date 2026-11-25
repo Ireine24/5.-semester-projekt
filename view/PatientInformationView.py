@@ -74,13 +74,16 @@ class PreviousNote(QFrame):
             layout = QVBoxLayout()
     
             # title
-            title = QLabel("PreviousNotes")
+            title = QLabel("Previous notes")
             title.setStyleSheet("""
                         font-size: 14px;
                         font-weight: bold;
                         color: #333333;
-                    """)
-    
+                        text-align: center;
+                    """)    
+            
+            layout.setAlignment(Qt.AlignmentFlag.AlignCenter) #centers all in the widget
+
             layout.addWidget(title)
             layout.addSpacing(20)
             self.setLayout(layout)
