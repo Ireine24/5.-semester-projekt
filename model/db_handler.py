@@ -18,7 +18,7 @@ class DBHandler:
 
         #SQL queries to retrieve patient information
         cursor = conn.cursor()
-        cursor.execute("""SELECT PatientID, Gender FROM Patient WHERE PatientID = ?""",(PatientID,)) # Comma afterwards as it retrieves more than one value
+        cursor.execute("""SELECT PatientID, Gender FROM Patient WHERE PatientID = ?""",(PatientID,)) 
         patient = cursor.fetchone()
         conn.close()
 
@@ -36,7 +36,7 @@ class DBHandler:
         
         #SQL queries to retrieve examinations
         cursor = conn.cursor()
-        cursor.execute("""SELECT ExaminationID, PatientID, Date, AgeAtFollowUp, CambridgeScore FROM Examination WHERE PatientID = ?""",(PatientID,)) # Comma afterwards as it retrieves more than one value
+        cursor.execute("""SELECT ExaminationID, PatientID, Date, AgeAtFollowUp, CambridgeScore FROM Examination WHERE PatientID = ?""",(PatientID,)) 
         examinations = cursor.fetchall()
         conn.close()
         
@@ -54,7 +54,7 @@ class DBHandler:
             
         #SQL queries to retrieve patient notes
         cursor = conn.cursor()
-        cursor.execute("""SELECT NoteID, PatientID, Note, CreatedAt, Signature FROM PatientNote WHERE PatientID = ?""",(PatientID,)) # Comma afterwards as it retrieves more than one value
+        cursor.execute("""SELECT NoteID, PatientID, Note, CreatedAt, Signature FROM PatientNote WHERE PatientID = ?""",(PatientID,)) 
         patientNotes = cursor.fetchall()
         conn.close()
             
@@ -84,7 +84,7 @@ class DBHandler:
                 ON RadiomicsData.ExaminationID = Examination.ExaminationID
             INNER JOIN RadiomicFeature
                 ON RadiomicsData.FeatureName = RadiomicFeature.FeatureName
-            WHERE PatientID = ?""",(PatientID,)) # Comma afterwards as it retrieves more than one value
+            WHERE PatientID = ?""",(PatientID,)) 
         
         radiomics = cursor.fetchall()
         conn.close()
