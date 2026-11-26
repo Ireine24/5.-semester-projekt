@@ -12,7 +12,11 @@ from PyQt6.QtWidgets import (
     QGridLayout,
     QMainWindow,
     QStackedWidget,
-    QButtonGroup
+    QButtonGroup,
+    QDialog,
+    QScrollArea,
+    QListWidget,
+    QListWidgetItem
 )
 
 from PyQt6.QtCore import Qt
