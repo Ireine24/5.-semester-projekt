@@ -99,10 +99,15 @@ class ExploreView(QWidget):
             self.table_container.setVisible(section == "table")
 
     # Public methods that can be called by exploreController
-    def update_date_range(self, start_date: str, end_date: str):
-        self.date_range_label.setText(
-            f"<b>CHANGES</b> from <b>{start_date}</b> to <b>{end_date}</b>"
-        )
+    def update_date_range(self, dates: list[str]):
+        if not dates:
+            self.date_range_label.setText("<b>CHANGES</b> (ingen datoer valgt)")
+        elif len(dates) == 1:
+            self.date_range_label.setText(f"<b>BASELINE</b> {dates[0]}")
+        else:
+            self.date_range_label.setText(
+                f"<b>CHANGES</b> from <b>{dates[0]}</b> to <b>{dates[-1]}</b>"
+            )
 
     def update_graph(self, dates: list[str], series: dict[str, dict]):
         self.graph_widget.plot_features(dates, series)
