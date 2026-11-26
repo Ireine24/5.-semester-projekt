@@ -4,7 +4,7 @@ class ExploreModel:
     DATE_FORMATS = ("%Y%m%d")
 
     # Connect the group checkboxes to the feature checkboxes
-    FEATURE_GROUPS = {
+    DEFAULT_FEATURE_GROUPS = {
         "Fibrosis": [
             "Firstorder Entropy",
             "Sum Entropy",

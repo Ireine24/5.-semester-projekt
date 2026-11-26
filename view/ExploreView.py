@@ -75,7 +75,7 @@ class ExploreView(QWidget):
             QPushButton {
                 background-color: white;
                 color: #1d1a7a;
-                bordor: 2px solid #1d1a7a;
+                border: 2px solid #1d1a7a;
                 font-size: 16px;
                 font-weight: bold;
             }
