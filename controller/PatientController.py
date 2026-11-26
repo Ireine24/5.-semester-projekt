@@ -1,10 +1,12 @@
 from bibli import *
+from model.DataProcessingModel import DataProcessing
 
 class PatientController:
     def __init__(self,search_bar,db_handler, patient_panel):
         self.search_bar = search_bar
         self.db_handler = db_handler
         self.patient_panel = patient_panel
+        self.data_processing = DataProcessing()
         self.allData = None
 
         # Call searchPatient when the user presses Enter
@@ -16,7 +18,7 @@ class PatientController:
         PatientID = self.search_bar.search_input.text()
 
         # Clear search input
-        self.search_bar.search_input.clear()
+        self.search_bar.clearSeachBar()
 
         # Validates user input and converts into an integer that the database can handle
         try:
@@ -26,7 +28,7 @@ class PatientController:
             return
 
         # Retrieve all data
-        allData = self.db_handler.getAllData(PatientID)
+        allData = self.db_handler.getAllData(PatientID) # calls a method from db_handler.py
 
         if allData is None:
             self.search_bar.showError("Please enter a valid Patient ID (1-56)")
@@ -44,7 +46,7 @@ class PatientController:
         PatientID = self.allData["Patient"]["PatientID"]
         gender = self.allData["Patient"]["Gender"]
         examinations = len(self.allData["Examinations"])
-        age = "-"
+        age = self.data_processing.calculateAge(self.allData["Examinations"])  # Calculate age using the DataProcessing class   
 
         # Update PatientInformationView
         self.patient_panel.updatePatientInformation(
