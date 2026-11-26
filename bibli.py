@@ -7,18 +7,31 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QTextEdit,
     QLineEdit,
+    QDateEdit,
     QHBoxLayout,
     QVBoxLayout,
     QGridLayout,
     QMainWindow,
     QStackedWidget,
+    QListWidget,
     QButtonGroup,
-    QCheckBox
+    QCheckBox,
+    QComboBox,
+    QAbstractItemView,
+    QHeaderView,
+    QTableWidget,
+    QTableWidgetItem,
+
 )
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QDate
 from PyQt6.QtGui import QFont
 from PyQt6.QtGui import QColor
 from PyQt6.QtCore import pyqtSignal
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.figure import Figure
+from datetime import datetime
+import sqlite3
+from __future__ import annotations
+import math

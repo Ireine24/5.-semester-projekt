@@ -4,65 +4,263 @@ from bibli import *
 class ExploreView(QWidget):
     def __init__(self):
         super().__init__()
+        self._expanded_section: str | None = None
+        self._setup_ui()
 
-        layout = QVBoxLayout()
-        
-        content = QWidget()
-        content.setMaximumWidth(900)
-        
-        content_layout = QVBoxLayout(content)
+    def _setup_ui(self):
+        main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(15, 5, 15, 10)
+        main_layout.setSpacing(10)
 
-        self.timeline_graphex = TimelineGraphex()
-        self.category_overviewex = CategoryOverviewex()
-        
+        # Upper part / graph
+        self.graph_container = QWidget()
+        graph_layout = QVBoxLayout(self.graph_container)
+        graph_layout.setContentsMargins(0, 0, 0, 0)
+        graph_layout.setSpacing(4)
 
-        content_layout.addWidget(self.timeline_graphex)
-        content_layout.addWidget(self.category_overviewex)
-        
-        
-        layout.addWidget(
-        content,
-        alignment=Qt.AlignmentFlag.AlignHCenter
+        header_row = QHBoxLayout()
+        header_row.addStretch()
+
+        self.date_range_label = QLabel("<b>CHANGES</b>")
+        self.date_range_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.date_range_label.setStyleSheet("font-size: 16px; color: black;")
+        header_row.addWidget(self.date_range_label)
+
+        header_row.addStretch()
+
+        self.expand_graph_btn = self._create_expand_button()
+        self.expand_graph_btn.clicked.connect(lambda: self._toggle_expand("graph"))
+        header_row.addWidget(self.expand_graph_btn)
+
+        self.graph_widget = RadiomicsGraphWidget()
+
+        graph_layout.addLayout(header_row)
+        graph_layout.addWidget(self.graph_widget)
+
+        # Separating line
+
+        self.separator = QFrame()
+        self.separator.setFrameShape(QFrame.Shape.HLine)
+        self.separator.setFixedHeight(1)
+        self.separator.setStyleSheet("background-color: #cccccc; border; none:")
+
+        # Bottom part / table
+        self.table_container = QWidget()
+        table_row = QHBoxLayout(self.table_container)
+        table_row.setContentsMargins(0, 5, 0, 0)
+        table_row.setSpacing(8)
+
+        self.table_widget = RadiomicsTableWidget()
+
+        expand_table_col = QVBoxLayout()
+        expand_table_col.setContentsMargins(0, 0, 0, 0)
+        self.expand_table_btn = self._create_expand_button()
+        self.expand_table_btn.clicked.connect(lambda: self._toggle_expand("table"))
+        expand_table_col.addWidget(self.expand_table_btn)
+        expand_table_col.addStretch()
+
+        table_row.addWidget(self.table_widget, stretch=1)
+        table_row.addLayout(expand_table_col)
+
+        main_layout.addWidget(self.graph_container, stretch=5)
+        main_layout.addWidget(self.separator)
+        main_layout.addWidget(self.table_container, stretch=4)
+
+    def _create_expand_button(self) -> QPushButton:
+        btn = QPushButton("⤢")
+        btn.setFixedSize(28, 28)
+        btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn.setToolTip("Expand / restor view")
+        btn.setStyleSheet("""
+            QPushButton {
+                background-color: white;
+                color: #1d1a7a;
+                bordor: 2px solid #1d1a7a;
+                font-size: 16px;
+                font-weight: bold;
+            }
+            QPushButton:hover {
+                background-color: #f0f0f8;
+            }
+        """)
+        return btn
+
+    def _toggle_expand(self, section: str):
+        if self._expanded_section == section:
+            # Restore normal separated view
+            self._expanded_section = None
+            self.graph_container.setVisible(True)
+            self.separator.setVisible(True)
+            self.table_container.setVisible(True)
+        else:
+            self._expanded_section = section
+            self.graph_container.setVisible(section == "graph")
+            self.separator.setVisible(False)
+            self.table_container.setVisible(section == "table")
+
+    # Public methods that can be called by exploreController
+    def update_date_range(self, start_date: str, end_date: str):
+        self.date_range_label.setText(
+            f"<b>CHANGES</b> from <b>{start_date}</b> to <b>{end_date}</b>"
         )
-        
-        self.setLayout(layout)
 
+    def update_graph(self, dates: list[str], series: dict[str, dict]):
+        self.graph_widget.plot_features(dates, series)
 
-class TimelineGraphex(QFrame):
+    def update_table(self, dates: list[str], features: list[str],
+         rows: list[list[str]]):
+        self.table_widget.populate(dates, features, rows)
+
+class RadiomicsGraphWidget(QWidget):
     def __init__(self):
         super().__init__()
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
 
-        layout = QVBoxLayout()
+        self.figure = Figure(facecolor="white")
+        self.canvas = FigureCanvas(self.figure)
+        self.canvas.setMinimumHeight(260)
+        layout.addWidget(self.canvas)
 
-        title = QLabel("TIMELINE OF CATEGORIES")
-        graph_placeholder = QLabel("Graf kommer her")
+    def plot_features(self, dates: list[str], series: dict[str, dict]):
+        self.figure.clear()
+        ax = self.figure.add_subplot(111)
+        ax.set_facecolor("white")
 
-        graph_placeholder.setMinimumHeight(250)
-        graph_placeholder.setStyleSheet(
-            "border: 1px solid black;"
-        )
+        # Make room for signature explanation to the right of the plot
+        self.figure.subplots_adjust(left=0.08, right=0.73, top=0.92, bottom=0.14)
 
-        layout.addWidget(title)
-        layout.addWidget(graph_placeholder)
-        graph_placeholder.setMinimumHeight(300)
-        self.setLayout(layout)
+        x_positions = list(range(len(dates)))
 
-class CategoryOverviewex(QFrame):
+        # Hide top and bottom lines and set arrows on x and y axis
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.spines["left"].set_linewidth(1.4)
+        ax.spines["bottom"].set_linewidth(1.4)
+        ax.plot(0, 1, "^k", transform=ax.transAxes, clip_on=False, markersize=5)
+        ax.plot(1, 0, ">k", transform=ax.transAxes, clip_on=False, markersize=5)
+
+        # Vertical dotted lines at dates
+        for x in x_positions[1:]:
+            ax.axvline(x=x, color="black", linestyle="--", linewidth=1.0, zorder=1)
+
+        all_values = []
+        if series and dates:
+            for feature_name, data in series.items():
+                values = data["values"]
+                color = data["color"]
+                all_values.extend(values)
+                ax.plot(
+                    x_positions[:len(values)],
+                    values,
+                    color=color,
+                    linewidth=1.8,
+                    label=feature_name,
+                    zorder=3,
+                )
+
+            legend = ax.legend(
+                loc="upper left",
+                bbox_to_anchor=(1.03, 1.0),
+                frameon=True,
+                edgecolor="#cccccc",
+                facecolor="white",
+                fontsize=9,
+                handlelength=1.0,
+                labelspacing=1.0,
+            )
+            # Gør linje-ikonerne i signaturforklaringen kraftige som firkanter
+            for handle in legend.legend_handles:
+                handle.set_linewidth(6.0)
+        else:
+            ax.text(
+                0.5,
+                0.5,
+                "Vælg en eller flere features i panelet til højre",
+                transform=ax.transAxes,
+                ha="center",
+                va="center",
+                color="#777777",
+                fontsize=11,
+            )
+
+        # X-akse konfiguration
+        if dates:
+            ax.set_xticks(x_positions)
+            ax.set_xticklabels(dates, fontweight="bold", fontsize=9)
+            ax.set_xlim(0, max(len(dates) - 0.6, 1))
+        ax.tick_params(axis="x", length=0, pad=8)
+
+        # Y-akse konfiguration (minimum -20 til +20, udvider automatisk ved større udsving)
+        max_abs = max([abs(v) for v in all_values] + [20])
+        y_limit = ((int(max_abs) // 10) + 1) * 10 if max_abs > 20 else 25
+        ax.set_ylim(-y_limit, y_limit)
+        ax.set_yticks([-20, -10, 0, 10, 20])
+        ax.tick_params(axis="y", length=0, pad=8, labelsize=9)
+        for label in ax.get_yticklabels():
+            label.set_fontweight("bold")
+
+        self.canvas.draw()
+
+
+class RadiomicsTableWidget(QTableWidget):
     def __init__(self):
         super().__init__()
+        self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        self.verticalHeader().setVisible(False)
+        self.setShowGrid(True)
+        self.setMinimumHeight(200)
 
-        layout = QHBoxLayout()
+        self.setStyleSheet("""
+            QTableWidget {
+                background-color: white;
+                color: black;
+                gridline-color: #333333;
+                border: 1px solid #333333;
+                font-size: 12px;
+            }
+            QHeaderView::section {
+                background-color: #1d1a7a;
+                color: white;
+                font-weight: bold;
+                padding: 8px;
+                border: 1px solid #1d1a7a;
+                text-align: left;
+            }
+        """)
 
-        self.fibrosis_btn = QPushButton("Fibrosis\n0%")
-        self.exocrine_btn = QPushButton("Eksokrine tissue\n-15%")
-        self.endocrine_btn = QPushButton("Endokrine tissue\n+10%")
-        self.setMinimumHeight(100)
+    def populate(self, dates: list[str], features: list[str], rows: list[list[str]]):
+        self.clear()
+        self.setRowCount(len(dates))
+        self.setColumnCount(1 + len(features))
 
-        layout.addWidget(self.fibrosis_btn)
-        layout.addWidget(self.exocrine_btn)
-        layout.addWidget(self.endocrine_btn)
+        headers = ["Date:"] + [f"{feat}\n[Δ%]" for feat in features]
+        self.setHorizontalHeaderLabels(headers)
 
-        self.setLayout(layout)
+        header = self.horizontalHeader()
+        header.setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        header.setMinimumHeight(44)
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        for col in range(1, 1 + len(features)):
+            header.setSectionResizeMode(col, QHeaderView.ResizeMode.Stretch)
 
+        bold_font = QFont()
+        bold_font.setBold(True)
 
+        for row_idx, date_str in enumerate(dates):
+            # Første kolonne: Dato (+ "Baseline" på første række)
+            date_text = f"{date_str}\nBaseline" if row_idx == 0 else date_str
+            date_item = QTableWidgetItem(date_text)
+            date_item.setFont(bold_font)
+            date_item.setTextAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+            self.setItem(row_idx, 0, date_item)
 
+            # Data-kolonner for valgte features
+            if row_idx < len(rows):
+                for col_idx, cell_text in enumerate(rows[row_idx], start=1):
+                    item = QTableWidgetItem(cell_text)
+                    item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                    self.setItem(row_idx, col_idx, item)
+
+            self.setRowHeight(row_idx, 46 if row_idx == 0 else 40)

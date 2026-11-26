@@ -167,11 +167,11 @@ class MainView(QMainWindow):
 # makes the app go to the selected page overview og explore
 # lambda makes app stay on selected button connected to either overview or explore. page not selectet dont run in background
         self.overview_btn.clicked.connect(
-            lambda: self.stacked_widget.setCurrentWidget(self.overview_page)
-        )
+            self._show_overview)
+        
         self.explore_btn.clicked.connect(
-            lambda: self.stacked_widget.setCurrentWidget(self.explore_page)
-        )
+            self._show_explore)
+        
 
 # --------------------------------------------------------------------------
 # right side section
@@ -196,3 +196,11 @@ class MainView(QMainWindow):
         main_layout.addLayout(middle_layout, 68)
         main_layout.addWidget(separator2)
         main_layout.addLayout(right_layout, 20)
+
+    def _show_overview(self):
+        self.date_label.setVisible(True)
+        self.stacked_widget.setCurrentWidget(self.overview_page)
+
+    def _show_explore(self):
+        self.date_label.setVisible(False)
+        self.stacked_widget.setCurrentWidget(self.explore_page) 
