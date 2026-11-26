@@ -67,18 +67,18 @@ class DBHandler:
         # Establish connection
         conn = sqlite3.connect(self.db_path) 
                 
-        # Provides named column access (i.e. patientNotes["NoteID"]) instead of having to write index position [0,1...]
+        # Provides named column access (i.e. radiomics["ExaminationID"]) instead of having to write index position [0,1...]
         conn.row_factory = sqlite3.Row
                 
         # SQL queries to retrieve radiomics and categories into one table:
             # INNER JOIN is used to set the tables together till one in RadiomicsData, where SELECT selects the columns
         cursor = conn.cursor()
         cursor.execute("""
-            SELECT RadiomicsData.ExaminationID, 
+            SELECT RadiomicsData.FeatureName, 
+               RadiomicsData.ExaminationID, 
+               RadiomicsData.FeatureValue, 
                RadiomicsData.SequenceType, 
-               RadiomicFeature.CategoryName, 
-               RadiomicsData.FeatureName, 
-               RadiomicsData.FeatureValue 
+               RadiomicFeature.CategoryName 
             FROM RadiomicsData
             INNER JOIN Examination
                 ON RadiomicsData.ExaminationID = Examination.ExaminationID
@@ -92,6 +92,7 @@ class DBHandler:
         # Return the retrieved radiomics data (ExaminationID, SequenceType, CategoryName, FeatureName and FeatureValue)
         return radiomics
 
+    # METHOD: Retrieves all data (Patient Information, Examinations, Patient Notes and Radiomics Data) associated with given PatientID 
     def getAllData(self,PatientID):
 
         # Retrieve all data for the selected patient if it exists
@@ -111,4 +112,5 @@ class DBHandler:
             "Patient Notes": patientNotes,
             "Radiomics": radiomics
         }
+        # Acces data by writing: allData["Patient"] or specific: allData["Patient"]["Gender"]
         return allData
