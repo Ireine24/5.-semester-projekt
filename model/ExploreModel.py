@@ -287,7 +287,7 @@ class ExploreModel:
     ) -> dict[str, dict[str, float]]:
         sorted_keys = sorted(
             exams.keys(),
-            keys=lambda d: self.parse_date(d) or datetime.min,
+            key=lambda d: self.parse_date(d) or datetime.min,
         )
         return {k: exams[k] for k in sorted_keys}
 
