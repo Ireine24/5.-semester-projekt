@@ -77,7 +77,7 @@ class ExploreController:
         if fiesta_btn is not None:
             fiesta_btn.clicked.connect(lambda: self.set_sequence_type("FIESTA"))
 
-    def _connect_checkboxed(self, panel: QWidget):
+    def _connect_checkboxes(self, panel: QWidget):
         group_cbs = getattr(panel, "group_checkboxes", None)
         feature_cbs = getattr(panel, "feature_checkboxes", None)
 
