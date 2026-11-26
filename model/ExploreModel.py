@@ -343,7 +343,10 @@ class ExploreModel:
 
     def get_color(self, feature_name: str, index: int = 0) -> str:
         if feature_name in self.FEATURE_COLORS:
-            return self.FEATURE_COLORS[feature_name]
+            color = self.FEATURE_COLORS[feature_name]
+        else:
+            color = self.FALLBACK_COLORS[index % len(self.FALLBACK_COLORS)]
+        return color.name() if hasattr(color, "name") else color
 
     # Calculation of %Delta for graph and table
 
