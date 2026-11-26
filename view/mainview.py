@@ -68,10 +68,10 @@ class MainView(QMainWindow):
         left_layout.setContentsMargins(0, 0, 0, 0)
         left_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
-        patient_panel = PatientInformationView()
+        self.patient_panel = PatientInformationView()
         note_panel = NotePanel()
 
-        left_layout.addWidget(patient_panel)
+        left_layout.addWidget(self.patient_panel)
         left_layout.addWidget(note_panel)
 # --------------------------------------------------------------------------
 

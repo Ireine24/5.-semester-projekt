@@ -5,7 +5,6 @@ from bibli import *
 class PatientInformationView(QWidget):
     def __init__(self):
         super().__init__()
-
         self.setup_ui()
 
     def setup_ui(self):
@@ -20,29 +19,29 @@ class PatientInformationView(QWidget):
                 """)
 
         # Patient data
-        patient_id = QLabel("      ID: xxxxx")
-        patient_id.setStyleSheet("""
+        self.patient_id = QLabel("      ID: xxxxx")
+        self.patient_id.setStyleSheet("""
             font-size: 14px;
             font-weight: bold;
             color: #333333;
         """)
         
-        age = QLabel("      Age: xxxxxxxxxxxxx")
-        age.setStyleSheet("""
+        self.age = QLabel("      Age: xxxxxxxxxxxxx")
+        self.age.setStyleSheet("""
                     font-size: 14px;
                     font-weight: bold;
                     color: #333333;
                 """)
         
-        gender = QLabel("      Gender: xxxxxxxxxxxx")
-        gender.setStyleSheet("""
+        self.gender = QLabel("      Gender: xxxxxxxxxxxx")
+        self.gender.setStyleSheet("""
                     font-size: 14px;
                     font-weight: bold;
                     color: #333333;
                 """)
         
-        examinations = QLabel("      Examinations: xxxxxxx")
-        examinations.setStyleSheet("""
+        self.examinations = QLabel("      Examinations: xxxxxxx")
+        self.examinations.setStyleSheet("""
                     font-size: 14px;
                     font-weight: bold;
                     color: #333333;
@@ -50,10 +49,10 @@ class PatientInformationView(QWidget):
 
       
         layout.addWidget(title)
-        layout.addWidget(patient_id)
-        layout.addWidget(age)
-        layout.addWidget(gender)
-        layout.addWidget(examinations)
+        layout.addWidget(self.patient_id)
+        layout.addWidget(self.age)
+        layout.addWidget(self.gender)
+        layout.addWidget(self.examinations)
         layout.addSpacing(20)
 
 
@@ -62,6 +61,14 @@ class PatientInformationView(QWidget):
         # Fast bredde som i mockuppet
         self.setFixedWidth(250)
         self.setFixedHeight(150)
+
+    def updatePatientInformation(self, PatientID, age, gender, examinations):
+        
+        # Update patient information labels
+        self.patient_id.setText(f"      ID: {PatientID}")
+        self.age.setText(f"      Age: {age}")
+        self.gender.setText(f"      Gender: {gender}")
+        self.examinations.setText(f"      Examinations: {examinations}")
 
 class NotePanel(QFrame):
     def __init__(self):
