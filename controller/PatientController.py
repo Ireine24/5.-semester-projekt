@@ -1,8 +1,12 @@
 from bibli import *
 from model.DataProcessingModel import DataProcessing
+from PyQt6.QtCore import pyqtSignal, QObject
 
-class PatientController:
+class PatientController(QObject):
+    patient_selected = pyqtSignal()
+
     def __init__(self,search_bar,db_handler, patient_panel):
+        super().__init__()
         self.search_bar = search_bar
         self.db_handler = db_handler
         self.patient_panel = patient_panel
@@ -11,6 +15,9 @@ class PatientController:
 
         # Call searchPatient when the user presses Enter
         self.search_bar.search_input.returnPressed.connect(self.searchPatient)
+
+        # Connect the patient_selected signal to the updatePatientInformation method
+        self.patient_selected.connect(self.updatePatientInformation)
 
     def searchPatient(self):
 
@@ -34,19 +41,16 @@ class PatientController:
             self.search_bar.showError("Please enter a valid Patient ID (1-56)")
             return
 
-        # Store the selected patient's data
-        self.allData = allData
-
         # Update patient information
-        self.updatePatientInformation()
+        self.patient_selected.emit()
 
     def updatePatientInformation(self):
 
         # Retrieve relevant patient information
-        PatientID = self.allData["Patient"]["PatientID"]
-        gender = self.allData["Patient"]["Gender"]
-        examinations = len(self.allData["Examinations"])
-        age = self.data_processing.calculateAge(self.allData["Examinations"])  # Calculate age using the DataProcessing class   
+        PatientID = self.db_handler.allData["Patient"]["PatientID"]
+        gender = self.db_handler.allData["Patient"]["Gender"]
+        examinations = len(self.db_handler.allData["Examinations"])
+        age = self.data_processing.calculateAge(self.db_handler.allData["Examinations"])  # Calculate age using the DataProcessing class   
 
         # Update PatientInformationView
         self.patient_panel.updatePatientInformation(
