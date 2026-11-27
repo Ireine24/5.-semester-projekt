@@ -7,6 +7,33 @@ class DBHandler:
     def __init__(self):
         self.db_path = Path("dataset.db")
 
+    # METHOD: Retrieves all data (Patient Information, Examinations, Patient Notes and Radiomics Data) associated with given PatientID 
+    def getAllData(self,PatientID):
+    
+        # Retrieve all data for the selected patient if it exists
+        patient = self.getPatient(PatientID)
+    
+        if patient is None:
+            return None
+    
+        examinations = self.getExaminations(PatientID)
+        patientNotes = self.getPatientNote(PatientID)
+        radiomics = self.getRadiomics(PatientID)
+    
+        # Collection of the retreived data in a dictionary
+        allData = {
+            "Patient": patient,
+            "Examinations": examinations,
+            "Patient Notes": patientNotes,
+            "Radiomics": radiomics
+        }
+        # Acces data by writing: allData["Patient"] or specific: allData["Patient"]["Gender"]
+    
+        # Store the retrieved data in the instance variable
+        self.allData = allData 
+             
+        return allData
+
     # METHOD: Retrieves Patient Information (PatientID & Gender)
     def getPatient(self,PatientID):
         
@@ -91,26 +118,3 @@ class DBHandler:
                 
         # Return the retrieved radiomics data (ExaminationID, SequenceType, CategoryName, FeatureName and FeatureValue)
         return radiomics
-
-    # METHOD: Retrieves all data (Patient Information, Examinations, Patient Notes and Radiomics Data) associated with given PatientID 
-    def getAllData(self,PatientID):
-
-        # Retrieve all data for the selected patient if it exists
-        patient = self.getPatient(PatientID)
-
-        if patient is None:
-            return None
-
-        examinations = self.getExaminations(PatientID)
-        patientNotes = self.getPatientNote(PatientID)
-        radiomics = self.getRadiomics(PatientID)
-
-        # Collection of the retreived data in a dictionary
-        allData = {
-            "Patient": patient,
-            "Examinations": examinations,
-            "Patient Notes": patientNotes,
-            "Radiomics": radiomics
-        }
-        # Acces data by writing: allData["Patient"] or specific: allData["Patient"]["Gender"]
-        return allData
