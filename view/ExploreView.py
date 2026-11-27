@@ -5,6 +5,9 @@ class ExploreView(QWidget):
     def __init__(self):
         super().__init__()
         self._expanded_section: str | None = None
+        self._last_dates: list[str] = []
+        self._last_features: list[str] = []
+        self._last_rows: list[list[str]] = []
         self._setup_ui()
 
     def _setup_ui(self):
@@ -12,7 +15,7 @@ class ExploreView(QWidget):
         main_layout.setContentsMargins(15, 5, 15, 10)
         main_layout.setSpacing(10)
 
-        # Upper part / graph
+        # --- Øverste sektion: Graf ---
         self.graph_container = QWidget()
         graph_layout = QVBoxLayout(self.graph_container)
         graph_layout.setContentsMargins(0, 0, 0, 0)
@@ -37,14 +40,13 @@ class ExploreView(QWidget):
         graph_layout.addLayout(header_row)
         graph_layout.addWidget(self.graph_widget)
 
-        # Separating line
-
+        # --- Vandret adskillelseslinje ---
         self.separator = QFrame()
         self.separator.setFrameShape(QFrame.Shape.HLine)
         self.separator.setFixedHeight(1)
-        self.separator.setStyleSheet("background-color: #cccccc; border; none:")
+        self.separator.setStyleSheet("background-color: #cccccc; border: none;")
 
-        # Bottom part / table
+        # --- Nederste sektion: Tabel ---
         self.table_container = QWidget()
         table_row = QHBoxLayout(self.table_container)
         table_row.setContentsMargins(0, 5, 0, 0)
@@ -52,19 +54,84 @@ class ExploreView(QWidget):
 
         self.table_widget = RadiomicsTableWidget()
 
+        # Læg tabellen i en lodret kolonne med stretch under,
+        # så rammen kun omslutter de faktiske rækker
+        table_col = QVBoxLayout()
+        table_col.setContentsMargins(0, 0, 0, 0)
+        table_col.addWidget(self.table_widget)
+        table_col.addStretch()
+
         expand_table_col = QVBoxLayout()
         expand_table_col.setContentsMargins(0, 0, 0, 0)
         self.expand_table_btn = self._create_expand_button()
-        self.expand_table_btn.clicked.connect(lambda: self._toggle_expand("table"))
+        self.expand_table_btn.clicked.connect(self._open_expanded_table)
         expand_table_col.addWidget(self.expand_table_btn)
         expand_table_col.addStretch()
 
-        table_row.addWidget(self.table_widget, stretch=1)
+        table_row.addLayout(table_col, stretch=1)
         table_row.addLayout(expand_table_col)
 
         main_layout.addWidget(self.graph_container, stretch=5)
         main_layout.addWidget(self.separator)
         main_layout.addWidget(self.table_container, stretch=4)
+
+    def _open_expanded_table(self):
+        """Åbner tabellen i et bredt pop-up-vindue med større og tydeligere tekst."""
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Radiomics – Tabel")
+        dialog.setStyleSheet("background-color: white; color: black;")
+
+        layout = QVBoxLayout(dialog)
+        layout.setContentsMargins(20, 15, 20, 15)
+        layout.setSpacing(12)
+
+        top_bar = QHBoxLayout()
+        title = QLabel(self.date_range_label.text())
+        title.setStyleSheet("font-size: 18px; color: black;")
+
+        close_btn = QPushButton("Luk")
+        close_btn.setFixedWidth(90)
+        close_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        close_btn.setStyleSheet("""
+            QPushButton {
+                background-color: #1d1a7a;
+                color: white;
+                font-weight: bold;
+                padding: 6px 12px;
+                border: none;
+            }
+            QPushButton:hover {
+                background-color: #2c289e;
+            }
+        """)
+        close_btn.clicked.connect(dialog.close)
+
+        top_bar.addWidget(title)
+        top_bar.addStretch()
+        top_bar.addWidget(close_btn)
+
+        expanded_table = RadiomicsTableWidget(font_size=14, row_height=52)
+        expanded_table.populate(
+            self._last_dates, self._last_features, self._last_rows
+        )
+
+        layout.addLayout(top_bar)
+        layout.addWidget(expanded_table)
+        layout.addStretch()
+
+        parent_win = self.window()
+        width = max(int(parent_win.width() * 0.85), 900)
+        max_h = max(int(parent_win.height() * 0.80), 450)
+        target_h = expanded_table.maximumHeight() + 100
+        dialog.resize(width, min(max(target_h, 280), max_h))
+
+        dialog.exec()
+
+    def update_table(self, dates: list[str], features: list[str], rows: list[list[str]]):
+        self._last_dates = list(dates)
+        self._last_features = list(features)
+        self._last_rows = [list(r) for r in rows]
+        self.table_widget.populate(dates, features, rows)
 
     def _create_expand_button(self) -> QPushButton:
         btn = QPushButton("⤢")
@@ -111,10 +178,6 @@ class ExploreView(QWidget):
 
     def update_graph(self, dates: list[str], series: dict[str, dict]):
         self.graph_widget.plot_features(dates, series)
-
-    def update_table(self, dates: list[str], features: list[str],
-         rows: list[list[str]]):
-        self.table_widget.populate(dates, features, rows)
 
 class RadiomicsGraphWidget(QWidget):
     def __init__(self):
@@ -258,30 +321,31 @@ class RadiomicsGraphWidget(QWidget):
 
 
 class RadiomicsTableWidget(QTableWidget):
-    def __init__(self):
+    def __init__(self, font_size: int = 12, row_height: int = 40):
         super().__init__()
+        self._row_height = row_height
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         self.verticalHeader().setVisible(False)
         self.setShowGrid(True)
-        self.setMinimumHeight(200)
 
-        self.setStyleSheet("""
-            QTableWidget {
+        self.setStyleSheet(f"""
+            QTableWidget {{
                 background-color: white;
                 color: black;
                 gridline-color: #333333;
                 border: 1px solid #333333;
-                font-size: 12px;
-            }
-            QHeaderView::section {
+                font-size: {font_size}px;
+            }}
+            QHeaderView::section {{
                 background-color: #1d1a7a;
                 color: white;
                 font-weight: bold;
+                font-size: {font_size}px;
                 padding: 8px;
                 border: 1px solid #1d1a7a;
                 text-align: left;
-            }
+            }}
         """)
 
     def populate(self, dates: list[str], features: list[str], rows: list[list[str]]):
@@ -293,8 +357,10 @@ class RadiomicsTableWidget(QTableWidget):
         self.setHorizontalHeaderLabels(headers)
 
         header = self.horizontalHeader()
-        header.setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        header.setMinimumHeight(44)
+        header.setDefaultAlignment(
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+        )
+        header.setMinimumHeight(48 if self._row_height > 40 else 44)
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         for col in range(1, 1 + len(features)):
             header.setSectionResizeMode(col, QHeaderView.ResizeMode.Stretch)
@@ -303,18 +369,32 @@ class RadiomicsTableWidget(QTableWidget):
         bold_font.setBold(True)
 
         for row_idx, date_str in enumerate(dates):
-            # Første kolonne: Dato (+ "Baseline" på første række)
             date_text = f"{date_str}\nBaseline" if row_idx == 0 else date_str
             date_item = QTableWidgetItem(date_text)
             date_item.setFont(bold_font)
-            date_item.setTextAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+            date_item.setTextAlignment(
+                Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+            )
             self.setItem(row_idx, 0, date_item)
 
-            # Data-kolonner for valgte features
             if row_idx < len(rows):
                 for col_idx, cell_text in enumerate(rows[row_idx], start=1):
                     item = QTableWidgetItem(cell_text)
                     item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                     self.setItem(row_idx, col_idx, item)
 
-            self.setRowHeight(row_idx, 46 if row_idx == 0 else 40)
+            self.setRowHeight(
+                row_idx, self._row_height + 8 if row_idx == 0 else self._row_height
+            )
+
+        self._adjust_height_to_contents()
+
+    def _adjust_height_to_contents(self):
+        header_h = max(
+            self.horizontalHeader().height(),
+            self.horizontalHeader().sizeHint().height(),
+            self.horizontalHeader().minimumHeight(),
+        )
+        rows_h = sum(self.rowHeight(r) for r in range(self.rowCount()))
+        frame_h = self.frameWidth() * 2 + 2
+        self.setMaximumHeight(header_h + rows_h + frame_h)

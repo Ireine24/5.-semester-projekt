@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (
     QListWidget,
     QButtonGroup,
     QCheckBox,
+    QDialog,
     QComboBox,
     QAbstractItemView,
     QHeaderView,
