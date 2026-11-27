@@ -1,7 +1,8 @@
 from bibli import *
 
 from view.PatientInformationView import PatientInformationView
-from view.PatientInformationView import NotePanel
+from view.PatientInformationView import PreviousNote
+from view.PatientInformationView import Note
 from view.SearchBarView import SearchBarView
 from view.OverView import OverView
 from view.OverView import CategoryOverview
@@ -69,9 +70,14 @@ class MainView(QMainWindow):
         left_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
         self.patient_panel = PatientInformationView()
-        note_panel = NotePanel()
+        previous_notepanel = PreviousNote()
+        note_panel = Note()
 
         left_layout.addWidget(self.patient_panel)
+        left_layout.addWidget(
+        previous_notepanel,
+            alignment=Qt.AlignmentFlag.AlignTop
+        )
         left_layout.addWidget(note_panel)
 # --------------------------------------------------------------------------
 
