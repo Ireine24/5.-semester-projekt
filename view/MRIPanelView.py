@@ -35,6 +35,10 @@ class MRIPanelView(QFrame):
 
 
 class MRISequencePanel(QFrame):
+
+    # Signal to notify when a sequence is selected
+    sequence_selected = pyqtSignal(str)
+
     def __init__(self):
         super().__init__()
 
@@ -46,6 +50,11 @@ class MRISequencePanel(QFrame):
 
         self.ssfse_btn = QPushButton("SSFSE")
         self.fiesta_btn = QPushButton("FIESTA")
+
+        # Emit the selected sequence when a button is clicked
+        self.ssfse_btn.clicked.connect(lambda: self.sequence_selected.emit("SSFSE"))
+        self.fiesta_btn.clicked.connect(lambda: self.sequence_selected.emit("FIESTA"))
+
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter) #centers all in the widget
 
         layout.addWidget(title)
@@ -90,11 +99,11 @@ class ProbabilityPanel(QFrame):
         title = QLabel("PROBABILITY")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        probability_box = QLabel("CP\n67%")
-        probability_box.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.probability_box = QLabel("CP\n--%")
+        self.probability_box.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         bg_color = QColor("#f48f8f")
-        probability_box.setStyleSheet(f"""
+        self.probability_box.setStyleSheet(f"""
             background-color: {bg_color.name()};
             font-size: 20px;
             font-weight: bold;
@@ -104,10 +113,13 @@ class ProbabilityPanel(QFrame):
         explanation = QLabel("ⓘ Explain prediction")
 
         layout.addWidget(title)
-        layout.addWidget(probability_box)
+        layout.addWidget(self.probability_box)
         layout.addWidget(explanation)
 
         self.setLayout(layout)
+
+    def updateProbability(self, probability):
+        self.probability_box.setText(f"CP\n{probability:.0%}")
 
 
 
