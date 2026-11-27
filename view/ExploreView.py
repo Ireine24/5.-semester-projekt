@@ -132,12 +132,10 @@ class RadiomicsGraphWidget(QWidget):
         ax = self.figure.add_subplot(111)
         ax.set_facecolor("white")
 
-        # Make room for signature explanation to the right of the plot
-        self.figure.subplots_adjust(left=0.08, right=0.73, top=0.92, bottom=0.14)
+        # Lidt ekstra plads til venstre til fx "1250%" og label "Change [%]"
+        self.figure.subplots_adjust(left=0.13, right=0.73, top=0.92, bottom=0.14)
 
-        x_positions = list(range(len(dates)))
-
-        # Hide top and bottom lines and set arrows on x and y axis
+        # Pile på x- og y-aksen
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
         ax.spines["left"].set_linewidth(1.4)
@@ -145,21 +143,54 @@ class RadiomicsGraphWidget(QWidget):
         ax.plot(0, 1, "^k", transform=ax.transAxes, clip_on=False, markersize=5)
         ax.plot(1, 0, ">k", transform=ax.transAxes, clip_on=False, markersize=5)
 
-        # Vertical dotted lines at dates
+        # Diskret 0%-linje så stigning/fald er tydeligt
+        ax.axhline(y=0, color="#cccccc", linestyle=":", linewidth=1.0, zorder=0)
+
+        x_positions = list(range(len(dates)))
+
+        # Lodrette stiplede linjer ved efterfølgende undersøgelsesdatoer
         for x in x_positions[1:]:
             ax.axvline(x=x, color="black", linestyle="--", linewidth=1.0, zorder=1)
 
-        all_values = []
-        if series and dates:
+        all_values: list[float] = []
+
+        if not dates:
+            ax.text(
+                0.5, 0.5,
+                "Ingen undersøgelser i det valgte datointerval",
+                transform=ax.transAxes,
+                ha="center", va="center",
+                color="#777777", fontsize=11,
+            )
+        elif not series:
+            ax.text(
+                0.5, 0.5,
+                "Vælg en eller flere features i panelet til højre",
+                transform=ax.transAxes,
+                ha="center", va="center",
+                color="#777777", fontsize=11,
+            )
+        else:
+            marker_style = "o" if len(dates) == 1 else None
             for feature_name, data in series.items():
                 values = data["values"]
                 color = data["color"]
-                all_values.extend(values)
+                valid_points = [
+                    (x, v) for x, v in zip(x_positions, values) if v is not None
+                ]
+                if not valid_points:
+                    continue
+
+                xs, ys = zip(*valid_points)
+                all_values.extend(ys)
+
                 ax.plot(
-                    x_positions[:len(values)],
-                    values,
+                    xs,
+                    ys,
                     color=color,
                     linewidth=1.8,
+                    marker=marker_style,
+                    markersize=5,
                     label=feature_name,
                     zorder=3,
                 )
@@ -174,36 +205,54 @@ class RadiomicsGraphWidget(QWidget):
                 handlelength=1.0,
                 labelspacing=1.0,
             )
-            # Gør linje-ikonerne i signaturforklaringen kraftige som firkanter
             for handle in legend.legend_handles:
                 handle.set_linewidth(6.0)
-        else:
-            ax.text(
-                0.5,
-                0.5,
-                "Vælg en eller flere features i panelet til højre",
-                transform=ax.transAxes,
-                ha="center",
-                va="center",
-                color="#777777",
-                fontsize=11,
-            )
 
-        # X-akse konfiguration
+        # X-akse
         if dates:
             ax.set_xticks(x_positions)
             ax.set_xticklabels(dates, fontweight="bold", fontsize=9)
-            ax.set_xlim(0, max(len(dates) - 0.6, 1))
+            right_bound = max(len(dates) - 0.6, 1.0)
+            ax.set_xlim(-0.05 if len(dates) == 1 else 0, right_bound)
+        else:
+            ax.set_xticks([])
         ax.tick_params(axis="x", length=0, pad=8)
 
-        # Y-akse konfiguration (minimum -20 til +20, udvider automatisk ved større udsving)
-        max_abs = max([abs(v) for v in all_values] + [20])
-        y_limit = ((int(max_abs) // 10) + 1) * 10 if max_abs > 20 else 25
-        ax.set_ylim(-y_limit, y_limit)
-        ax.set_yticks([-20, -10, 0, 10, 20])
-        ax.tick_params(axis="y", length=0, pad=8, labelsize=9)
-        for label in ax.get_yticklabels():
-            label.set_fontweight("bold")
+        # Y-akse med dynamiske, pænt fordelte procent-trin
+        if not all_values or max(abs(v) for v in all_values) <= 20:
+            ticks = [-20, -10, 0, 10, 20]
+            ax.set_ylim(-25, 25)
+        else:
+            low = min(min(all_values), 0.0)
+            high = max(max(all_values), 0.0)
+            span = max(high - low, 10.0)
+
+            raw_step = span / 6.0
+            magnitude = 10 ** math.floor(math.log10(raw_step))
+            step = magnitude
+            for mult in (1, 2, 2.5, 5, 10):
+                if mult * magnitude >= raw_step:
+                    step = mult * magnitude
+                    break
+            step = int(step) if step >= 1 else step
+
+            y_min_tick = math.floor(low / step) * step
+            y_max_tick = math.ceil(high / step) * step
+
+            # Giv lidt luft under/over 0%, så linjer ved 0 ikke klistrer til aksen
+            if y_min_tick == 0:
+                y_min_tick = -step
+            if y_max_tick == 0:
+                y_max_tick = step
+
+            num_steps = int(round((y_max_tick - y_min_tick) / step))
+            ticks = [y_min_tick + i * step for i in range(num_steps + 1)]
+            ax.set_ylim(y_min_tick - step * 0.25, y_max_tick + step * 0.35)
+
+        ax.set_yticks(ticks)
+        ax.set_yticklabels([f"{int(t)}%" for t in ticks], fontweight="bold", fontsize=9)
+        ax.set_ylabel("Change [%]", fontweight="bold", fontsize=9, labelpad=6)
+        ax.tick_params(axis="y", length=0, pad=6)
 
         self.canvas.draw()
 

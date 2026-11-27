@@ -1,7 +1,7 @@
 from bibli import *
 
 class ExploreModel:
-    DATE_FORMATS = ("%Y%m%d")
+    DATE_FORMATS = ("%Y%m%d", "%d/%m/%Y", "%d-%m-%Y", "%Y-%m-%d", "%Y/%m/%d")
 
     # Connect the group checkboxes to the feature checkboxes
     DEFAULT_FEATURE_GROUPS = {
@@ -171,7 +171,7 @@ class ExploreModel:
 
         parsed: dict[str, dict[str, float]] = {}
         for raw_date, feature_name, feature_value in rows:
-            date_str = self.normalize_date_str(str(raw_date))
+            date_str = self.normalize_date_str(raw_date)
             if date_str is None or feature_value is None:
                 continue
             parsed.setdefault(date_str, {})[feature_name] = float(feature_value)
@@ -266,19 +266,21 @@ class ExploreModel:
 
     # Handles dates and filters
     @classmethod
-    def parse_date(cls, date_str: str | None) -> datetime | None:
-        if not date_str:
+    def parse_date(cls, date_str: str | int | None) -> datetime | None:
+        if date_str is None:
             return None
-        cleaned = date_str.strip()
+        cleaned = str(date_str).strip()
+        if not cleaned:
+            return None
         for fmt in cls.DATE_FORMATS:
             try:
                 return datetime.strptime(cleaned, fmt)
             except ValueError:
                 continue
-            return None
-
+        return None
+    
     @classmethod
-    def normalize_date_str(cls, date_str: str | None) -> str | None:
+    def normalize_date_str(cls, date_str: str | int | None) -> str | None:
         dt = cls.parse_date(date_str)
         return dt.strftime("%d/%m/%Y") if dt else None
 
