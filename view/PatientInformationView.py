@@ -120,7 +120,7 @@ class Note(QFrame):
     
         main_layout = QVBoxLayout()
 
-
+        # ---------------------------------------------------------------------------------------------------------------------
         # add note buttom of left section
         self.note_input = QTextEdit()
 
@@ -134,6 +134,42 @@ class Note(QFrame):
         
         self.note_input.setPlaceholderText("Add note")
 
+        # ---------------------------------------------------------------------------------------------------------------------
+        #Expand button code
+
+        self.is_expanded = False  # Track whether the note input field is currently expanded
+
+        self.expand_button = QPushButton("⤢")
+        self.expand_button.setFixedSize(26, 26)
+        self.expand_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.expand_button.setToolTip("Expand note")
+        self.expand_button.setStyleSheet("""
+            QPushButton {
+                background-color: white;
+                border: 1.5px solid #1a1a2e;
+                margin: 4px;
+                font-size: 13px;
+                padding: 0px;
+            }
+            QPushButton:hover {
+                background-color: #f0f0f0;
+            }
+        """)
+
+        self.note_input.setFixedHeight(130) #height when button noteinput not expandet
+        note_container = QGridLayout()
+        note_container.setContentsMargins(0, 0, 0, 0)
+        note_container.addWidget(self.note_input, 0, 0) # Place the note input in note_container
+        note_container.addWidget(
+            self.expand_button,
+            0,
+            0,
+            alignment=Qt.AlignmentFlag.AlignBottom | Qt.AlignmentFlag.AlignRight,
+        )
+
+        self.expand_button.clicked.connect(self.toggle_expand)  # Connect expand button click to toggle_expand
+
+        # --------------------------------------------------------------------------
 
         # add note buttom of left section
         self.signature = QTextEdit()
@@ -191,19 +227,40 @@ class Note(QFrame):
         button_layout.addWidget(self.cancel_button)
         button_layout.addWidget(self.delete_button)
 
-        self.note_input.setFixedHeight(110)
+        
         self.signature.setFixedHeight(30)
 
         main_layout.addStretch()  # pushes all widgets to the buttom of the main layout in note class
         main_layout.addWidget(self.signature)
-        main_layout.addWidget(self.note_input)
+        main_layout.addLayout(note_container)
         main_layout.addLayout(button_layout)  # under the buttons
 
         self.setLayout(main_layout)
 
+
+
+
+
+
+
+        
 
     def get_note_text(self) -> str:
         return self.note_input.toPlainText().strip() # Return the entered note text without whitespace
 
     def clear_note_input(self):
         self.note_input.clear() # Clear all text from the add note box
+
+        #kode til udvidelse af input note widget
+
+    def toggle_expand(self):
+        self.is_expanded = not self.is_expanded  # Flip the current expanded state
+
+        if self.is_expanded:
+            self.note_input.setFixedHeight(250)  # Expand the note field vertically
+            self.expand_button.setText("⤡")
+            self.expand_button.setToolTip("Collapse note")
+        else:
+            self.note_input.setFixedHeight(80)   # Restore the default height
+            self.expand_button.setText("⤢")
+            self.expand_button.setToolTip("Expand note")
