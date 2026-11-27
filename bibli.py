@@ -1,8 +1,8 @@
 # bibli.py
 
 from PyQt6.QtWidgets import (
-    QWidget,
-    QFrame,
+    QWidget, # this is the basic class/widget for all widgets in pyqt6
+    QFrame, #QFrame is a container widget, that can contain several widgets and add borders, frames, and styled backgrounds.
     QLabel, #this diplayes text and images
     QPushButton, #QPushButton is a clickable button widget that emits a clicked signal when pressed, triggering any connected function.
     QTextEdit,
