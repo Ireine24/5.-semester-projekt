@@ -24,4 +24,4 @@ class MainController(QWidget):
         # Update probability when a patient is selected
         self.PatientController.patient_selected.connect(
             lambda: self.OverviewController.GetProbability(
-                self.OverviewController.selected_sequence))
+                "SSFSE"))

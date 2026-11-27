@@ -8,7 +8,7 @@ class OverviewController:
         self.mri_panel = mri_panel
 
         # Default selected sequence is set to "FIESTA" when the application starts
-        self.selected_sequence = "FIESTA"
+        self.selected_sequence = "SSFSE"
 
         # When the user selects a sequence in the MRI panel, call the GetProbability method
         self.mri_panel.mri_sequence.sequence_selected.connect(
