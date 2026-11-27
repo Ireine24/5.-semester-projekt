@@ -98,10 +98,10 @@ class PreviousNote(QFrame):
             layout.addWidget(self.notes_list, 1)
 
 
-            self.notes_list.setWordWrap(True)  # Wrap long text onto multiple lines instead of overflowing horizontally
-            self.notes_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)  # Disable horizontal scrolling so text wraps at the box edge
+            self.notes_list.setWordWrap(True)  # Wrap long text onto multiple lines instead of keep going horizontally
+            self.notes_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)  # Disable horizontal scrolling 
             self.notes_list.setTextElideMode(Qt.TextElideMode.ElideNone)  # Prevent Qt from truncating text with "..."
-            self.notes_list.setResizeMode(QListWidget.ResizeMode.Adjust)  # Recalculate item heights automatically if the list width changes
+            self.notes_list.setResizeMode(QListWidget.ResizeMode.Adjust)  # rsize item heights in Previous notes list
 
     def set_notes(self, notes: list):
         self.title.setText(f"Previous notes ({len(notes)})")
