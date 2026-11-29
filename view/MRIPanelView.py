@@ -1,5 +1,6 @@
 from bibli import *
 
+from datetime import datetime
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 
@@ -28,12 +29,18 @@ class MRIPanelView(QFrame):
         self.mri_sequence = MRISequencePanel()
         self.probability = ProbabilityPanel()
         self.stage = StagePanel()
+        self.duration = DurationPanel()
 
         # Add widgets to layout
         layout.addWidget(self.mri_sequence)
         layout.addWidget(line)
+
         layout.addWidget(self.probability)
         layout.addWidget(self.stage)
+
+        layout.addWidget(self.duration)
+        layout.addWidget(line)
+        
         layout.addStretch()
         self.setLayout(layout)
    
@@ -41,13 +48,17 @@ class MRIPanelView(QFrame):
     def showOverviewPanels(self):
         self.probability.show()
         self.stage.show()
+        self.duration.hide()
     
     #Hides ProbabilityPanel and StagePanel when user is on Explore page
     def hideOverviewPanels(self):
         self.probability.hide()
         self.stage.hide()
+        self.duration.show()
 
 
+
+# ----------------------------------mri_sequence-------------------------------------------
 #Allows the user to switch between SSFSE and FIESTA sequences
 class MRISequencePanel(QFrame):
 
@@ -117,6 +128,7 @@ class MRISequencePanel(QFrame):
         self.setLayout(layout)
 
 
+# ----------------------------------probability-------------------------------------------
 # Displays probability prediction of CP
 class ProbabilityPanel(QFrame):
     def __init__(self):
@@ -274,6 +286,7 @@ class ProbabilityExplanation(QDialog):
         self.setLayout(layout)
 
 
+# ----------------------------------stage-------------------------------------------
 #Displays disease stage
 class StagePanel(QFrame):
     def __init__(self):
@@ -413,5 +426,72 @@ class StageExplanation(QDialog):
         self.setLayout(layout)
 
 
+# ----------------------------------duration-------------------------------------------
+# Displays Duration panel
+class DurationPanel(QFrame):
+    def __init__(self):
+        super().__init__()
+
+        layout = QVBoxLayout()
+
+         # Section title
+        title = QLabel("DURATION")
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(title)
+
+        # Layout for examination checkboxes
+        self.checkbox_layout = QVBoxLayout()
+        layout.addLayout(self.checkbox_layout)
+
+        # Dictionary for storing examination checkboxes
+        self.examination_checkboxes = {}
+
+        self.setLayout(layout)
+
+
+    # Make the checklist of examinations for the patient
+    def setExaminations(self, examinations):
+        # Remove previously created checkboxes
+        for checkbox in self.examination_checkboxes.values():
+            self.checkbox_layout.removeWidget(checkbox)
+            checkbox.deleteLater()
+        self.examination_checkboxes.clear()
+
+        for examination in examinations:
+            examination_id = examination["ExaminationID"]
+            date = str(examination["Date"])
+
+            # Format the examination date
+            try:
+                formatted_date = datetime.strptime(
+                    date, "%Y%m%d"
+                ).strftime("%d/%m/%Y")
+            except ValueError:
+                formatted_date = date
+
+            checkbox = QCheckBox(formatted_date)
+
+            # Automatically select all examinations by default
+            checkbox.setChecked(True)
+
+            # Connect checkbox changes to the selection method
+            checkbox.toggled.connect(self.getSelectedExaminations)
+
+            self.checkbox_layout.addWidget(checkbox)
+            self.examination_checkboxes[examination_id] = checkbox
+
+        # Get all initially checked examinations
+        self.getSelectedExaminations()
+
+    # Save the selected examination_ids
+    def getSelectedExaminations(self):
+        selected = [
+            examination_id
+            for examination_id, checkbox
+            in self.examination_checkboxes.items()
+            if checkbox.isChecked()
+        ]
+        print("Selected examinations:", selected)
+        return selected
 
 

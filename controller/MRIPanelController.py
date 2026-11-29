@@ -56,10 +56,11 @@ class SequenceController:
 
 # Controls visibility of MRI panels depending on whether Overview or Explore is selected
 class MRIPanelController:
-    def __init__(self, main_view):
+    def __init__(self, main_view, db_handler):
         
-        # Reference to MainView
+        # References
         self.main_view = main_view
+        self.db_handler = db_handler
         
         # Show probability and stage panels at startupsince Overview is the default page
         self.main_view.mri_panel.showOverviewPanels()
@@ -79,3 +80,22 @@ class MRIPanelController:
     # Hides ProbabilityPanel and StagePanel when user navigates to Explore
     def showExplore(self):
         self.main_view.mri_panel.hideOverviewPanels() # Add showExplorePanels when implemented
+
+    # Loads examinations belonging to selected patient
+    def loadExaminations(self):
+
+        # Retrieve patient data
+        allData = self.db_handler.allData
+
+        if allData is None:
+            return
+
+        # Retrieve examinations
+        examinations = allData["Examinations"]
+
+        # Update DurationPanel
+        self.main_view.mri_panel.duration.setExaminations(
+            examinations
+        )
+
+        

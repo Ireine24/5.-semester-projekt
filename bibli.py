@@ -8,6 +8,7 @@ from PyQt6.QtWidgets import (
     QTextEdit,
     QDialog,
     QMessageBox,
+    QCheckBox,
     QLineEdit,
     QHBoxLayout,
     QVBoxLayout,

@@ -25,7 +25,11 @@ class MainController(QWidget):
 
         # Initializse MRIPanel Controllers
         self.SequenceController = SequenceController(self.view.mri_panel, self.model)
-        self.MRIPanelController = MRIPanelController(self.view)
+        self.MRIPanelController = MRIPanelController(self.view, self.model)
+        # Update MRI panel when a patient is selected
+        self.PatientController.patient_selected.connect(
+            self.MRIPanelController.loadExaminations
+        )
 
         # Update probability when a patient is selected
         self.PatientController.patient_selected.connect(

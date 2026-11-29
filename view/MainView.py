@@ -7,7 +7,7 @@ from view.SearchBarView import SearchBarView
 from view.OverView import OverView
 from view.OverView import CategoryOverview
 from view.OverView import TimelineGraph
-from view.MRIPanelView import MRIPanelView, MRISequencePanel, ProbabilityPanel, ProbabilityExplanation, StagePanel, StageExplanation
+from view.MRIPanelView import MRIPanelView, MRISequencePanel, ProbabilityPanel, ProbabilityExplanation, StagePanel, StageExplanation, DurationPanel
 from view.ExploreView import ExploreView
 
 
