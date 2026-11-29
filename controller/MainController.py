@@ -5,6 +5,7 @@ from PyQt6.QtWidgets import (
 
 from controller.OverviewController import OverviewController
 from controller.PatientController import PatientController
+from controller.MRIPanelController import SequenceController, MRIPanelController
 
 class MainController(QWidget):
 
@@ -15,13 +16,20 @@ class MainController(QWidget):
 
         # Initializse Patient Controller
         self.PatientController = PatientController(
-            self.view.search_bar, self.model, self.view.patient_panel
+            self.view.search_bar, self.model, self.view.patient_panel, self.view.mri_panel
         )
 
         # Initialize Overview Controller
         self.OverviewController = OverviewController(self.model,self.view.mri_panel)
 
+
+        # Initializse MRIPanel Controllers
+        self.SequenceController = SequenceController(self.view.mri_panel, self.model)
+        self.MRIPanelController = MRIPanelController(self.view)
+
         # Update probability when a patient is selected
         self.PatientController.patient_selected.connect(
-            lambda: self.OverviewController.GetProbability(
-                "SSFSE"))
+            lambda: self.SequenceController.updateProbability(
+                "SSFSE"
+            )
+        )
