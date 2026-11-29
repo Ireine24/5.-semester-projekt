@@ -6,6 +6,8 @@ from PyQt6.QtWidgets import (
     QLabel,
     QPushButton,
     QTextEdit,
+    QDialog,
+    QMessageBox,
     QLineEdit,
     QHBoxLayout,
     QVBoxLayout,
