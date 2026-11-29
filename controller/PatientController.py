@@ -5,11 +5,12 @@ from PyQt6.QtCore import pyqtSignal, QObject
 class PatientController(QObject):
     patient_selected = pyqtSignal()
 
-    def __init__(self,search_bar,db_handler, patient_panel):
+    def __init__(self,search_bar,db_handler, patient_panel, mri_panel):
         super().__init__()
         self.search_bar = search_bar
         self.db_handler = db_handler
         self.patient_panel = patient_panel
+        self.mri_panel = mri_panel
         self.data_processing = DataProcessing()
         self.allData = None
 
@@ -55,5 +56,17 @@ class PatientController(QObject):
         # Update PatientInformationView
         self.patient_panel.updatePatientInformation(
             PatientID, age, gender, examinations
+        )
+
+        # Retrieve the patient's most recent examination
+        newest_exam = max(
+        self.db_handler.allData["Examinations"],
+        key=lambda x: x["ExaminationID"]
+        )
+
+        # Extract the Cambridge Score and update the StagePanel
+        cambridge_score = newest_exam["CambridgeScore"]
+        self.mri_panel.stage.updateStage(
+            cambridge_score
         )
 
