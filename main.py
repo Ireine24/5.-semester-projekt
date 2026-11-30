@@ -1,6 +1,6 @@
 import sys
 from PyQt6.QtWidgets import QApplication
-from PyQt6.QtWidgets import QApplication, QPushButton
+
 
 # imports classes from the folders
 from model.db_handler import DBHandler
