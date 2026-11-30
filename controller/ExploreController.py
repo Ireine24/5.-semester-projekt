@@ -22,11 +22,11 @@ class ExploreController:
         else:
             self.refresh_view()
 
-    # Patient and MRI sequence change
+    # Reads patients examinations from db and resets datefilters
     def load_patient(
         self, patient_id: int | str, sequence_type: str | None = None
     ):
-        """Reads patients examinations from db and resets datefilters"""
+        
         self.current_patient_id = patient_id
         if sequence_type is not None:
             self.current_sequence_type = sequence_type
@@ -62,12 +62,13 @@ class ExploreController:
 
     connect_parameter_panel = connect_right_panel
 
+    # Method for checking and switching sequence, not relevant rn
     def _connect_sequence_controls(self, panel: QWidget):
-        if hasattr(panel, "SequenceChanged"):
+        if hasattr(panel, "sequenceChanged"):
             panel.sequenceChanged.connect(self.set_sequence_type)
             return
 
-        # Prob has to be changed, matched to the current version f mripanelview
+        # Prob has to be changed, matched to the current version in mripanelview
         seq_container = getattr(panel, "mri_sequence", panel)
         ssfse_btn = getattr(seq_container, "ssfse_btn", None)
         fiesta_btn = getattr(seq_container, "fiesta_btn", None)
@@ -77,6 +78,7 @@ class ExploreController:
         if fiesta_btn is not None:
             fiesta_btn.clicked.connect(lambda: self.set_sequence_type("FIESTA"))
 
+    # Funktion for registering when a checkbox is checked
     def _connect_checkboxes(self, panel: QWidget):
         group_cbs = getattr(panel, "group_checkboxes", None)
         feature_cbs = getattr(panel, "feature_checkboxes", None)
@@ -99,6 +101,7 @@ class ExploreController:
 
         self.register_checkboxes(found_groups, found_features)
 
+    # Maps the checkboxes to the correct handler method, so the system reacts when a checkboxes in un/checked
     def register_checkboxes(
         self, group_checkboxes: dict[str, QCheckBox],
         feature_checkboxes: dict[str, QCheckBox],
@@ -116,6 +119,7 @@ class ExploreController:
                 lambda checked, f=feature_name: self._on_feature_toggled(f, checked)
             )
 
+    # Connects the UI date filters with the models date handling
     def _connect_date_controls(self, panel: QWidget):
         if hasattr(panel, "durationChanged"):
             panel.durationChanged.connect(self.set_date_filter)
@@ -134,7 +138,7 @@ class ExploreController:
         if from_widget is not None:
             self._bind_single_date_widget(from_widget, self.set_from_date)
         if to_widget is not None:
-            self._bind_sigle_date_widget(to_widget, self.set_to_date)
+            self._bind_single_date_widget(to_widget, self.set_to_date)
         if exclude_widget is not None:
             self._bind_exclude_widget(exclude_widget)
 
