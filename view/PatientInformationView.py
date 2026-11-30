@@ -1,4 +1,5 @@
 from bibli import *
+#from profiling.tracing import label
 
 class PatientInformationView(QWidget):
     def __init__(self):
@@ -7,66 +8,86 @@ class PatientInformationView(QWidget):
 
     def setup_ui(self):
         layout = QVBoxLayout()
+        layout.setContentsMargins(25, 15, 25, 15)
+        layout.setSpacing(12)
 
         # title
-        title = QLabel("            Patient Information")
+        title = QLabel("Patient Information")
         title.setStyleSheet("""
-                    font-size: 14px;
+                    font-size: 16px;
                     font-weight: bold;
                     color: #333333;
                 """)
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        # Patient data
-        self.patient_id = QLabel("      ID: xxxxx")
-        self.patient_id.setStyleSheet("""
-            font-size: 14px;
-            font-weight: bold;
-            color: #333333;
-        """)
-        
-        self.age = QLabel("      Age: xxxxxxxxxxxxx")
-        self.age.setStyleSheet("""
-                    font-size: 14px;
-                    font-weight: bold;
-                    color: #333333;
-                """)
-        
-        self.gender = QLabel("      Gender: xxxxxxxxxxxx")
-        self.gender.setStyleSheet("""
-                    font-size: 14px;
-                    font-weight: bold;
-                    color: #333333;
-                """)
-        
-        self.examinations = QLabel("      Examinations: xxxxxxx")
-        self.examinations.setStyleSheet("""
-                    font-size: 14px;
-                    font-weight: bold;
-                    color: #333333;
-                """)
+        # Horizontal line
+        line = QFrame()
+        line.setFrameShape(QFrame.Shape.HLine)
+        line.setFixedHeight(1)
+        line.setStyleSheet("background-color: #D5D5D5;")
 
-      
+        # Patient information labels that cannot be changed
+        id_label = QLabel("ID:")
+        age_label = QLabel("Age:")
+        gender_label = QLabel("Gender:")
+        examinations_label = QLabel("Examinations:")
+
+        # Changeable patient information labels that will be updated when a patient is selected
+        self.patient_id = QLabel("-")
+        self.age = QLabel("-")
+        self.gender = QLabel("-")
+        self.examinations = QLabel("-")
+        
+        # Styling for the labels
+        for label in [id_label, age_label, gender_label, examinations_label]:
+            label.setStyleSheet("""
+                font-size: 14px;
+                font-weight: bold;
+                color: #333333;
+            """)
+
+        for value in [self.patient_id, self.age, self.gender, self.examinations]:
+             value.setAlignment(Qt.AlignmentFlag.AlignLeft)
+             value.setStyleSheet("""
+                font-size: 14px;
+                font-weight: normal;
+                color: #333333;
+            """)
+
+        # Layout for patient information
+        information_layout = QGridLayout()
+        information_layout.setContentsMargins(0, 0, 0, 0)
+        information_layout.setVerticalSpacing(8)
+        information_layout.setHorizontalSpacing(15)
+        information_layout.setColumnMinimumWidth(0, 110)
+        #information_layout.setColumnStretch(1, 1) - saved if needed for future use to instead make patient information start from the left side of the widget instead of centered
+
+        information_layout.addWidget(id_label, 0, 0)
+        information_layout.addWidget(self.patient_id, 0, 1)
+
+        information_layout.addWidget(age_label, 1, 0)
+        information_layout.addWidget(self.age, 1, 1)
+
+        information_layout.addWidget(gender_label, 2, 0)
+        information_layout.addWidget(self.gender, 2, 1)
+
+        information_layout.addWidget(examinations_label, 3, 0)
+        information_layout.addWidget(self.examinations, 3, 1)
+
+        # Main layout     
         layout.addWidget(title)
-        layout.addWidget(self.patient_id)
-        layout.addWidget(self.age)
-        layout.addWidget(self.gender)
-        layout.addWidget(self.examinations)
-        layout.addSpacing(20)
-
-
+        layout.addWidget(line)
+        layout.addLayout(information_layout)
+        layout.setAlignment(information_layout, Qt.AlignmentFlag.AlignHCenter)
         self.setLayout(layout)
-
-        # Fast bredde som i mockuppet
-        self.setFixedWidth(250)
-        self.setFixedHeight(150)
 
     def updatePatientInformation(self, PatientID, age, gender, examinations):
         
         # Update patient information labels
-        self.patient_id.setText(f"      ID: {PatientID}")
-        self.age.setText(f"      Age: {age}")
-        self.gender.setText(f"      Gender: {gender}")
-        self.examinations.setText(f"      Examinations: {examinations}")
+        self.patient_id.setText(f"{PatientID}")
+        self.age.setText(f"{age} years")
+        self.gender.setText(f"{gender}".capitalize())
+        self.examinations.setText(f"{examinations}")
 
 class NotePanel(QFrame):
      pass
