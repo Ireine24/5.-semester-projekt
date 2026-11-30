@@ -44,6 +44,7 @@ class ExploreController:
 
         self.refresh_view()
 
+    # Bare slet det lort her
     def set_sequence_type(self, sequence_type: str):
         """Switches MRI sequence and reloads data"""
         self.current_sequence_type = sequence_type.strip()
