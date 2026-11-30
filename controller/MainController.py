@@ -4,6 +4,8 @@ from PyQt6.QtWidgets import (
 )
 from model.ExploreModel import ExploreModel
 from controller.ExploreController import ExploreController
+from controller.PatientController import PatientController
+from controller.MRIPanelController import SequenceController, MRIPanelController
 
 class MainController(QWidget):
     def __init__(self, view, model):
@@ -11,17 +13,30 @@ class MainController(QWidget):
         self.view = view
         self.model = model
 
+        # Initializse Patient Controller
+        self.PatientController = PatientController(
+            self.view.search_bar, self.model, self.view.patient_panel, self.view.mri_panel
+        )
+
+        # Initializse MRIPanel Controllers
+        self.SequenceController = SequenceController(self.view.mri_panel, self.model)
+        self.MRIPanelController = MRIPanelController(self.view, self.model)
+        # Update MRI panel when a patient is selected
+        self.PatientController.patient_selected.connect(
+            self.MRIPanelController.loadExaminations
+        )
+
+        # Update probability when a patient is selected
+        self.PatientController.patient_selected.connect(
+            lambda: self.SequenceController.updateProbability("SSFSE")
+        )
+
         # create model and controller and pass to the controller so it can control them
         self.explorer_model = ExploreModel(db_handler=self.model)
         self.explorer_controller = ExploreController(
             view=self.view.explore_page,
             model=self.explorer_model,
             right_panel=self.view.mri_panel,
-        )
-
-        # Search bar user, can be changed for whenever it is implemented
-        self.view.search_bar.search_input.returnPressed.connect(
-            self._on_patient_search
         )
 
         # Here is the features should be implemented, when they are done, or just delete
@@ -39,8 +54,3 @@ class MainController(QWidget):
         self.view.explore_page.update_table(
             dates, test_features, self.explorer_model.get_table_rows(test_features, dates)
 )
-    # When searching for patient, can be removed or moved to another, only implemented to test
-    def _on_patient_search(self):
-        patient_id = self.view.search_bar.search_input.text().strip()
-        if patient_id:
-            self.explorer_controller.load_patient(patient_id)
