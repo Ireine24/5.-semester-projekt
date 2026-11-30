@@ -3,9 +3,9 @@ from bibli import *
 from view.PatientInformationView import PatientInformationView
 from view.PatientInformationView import NotePanel
 from view.SearchBarView import SearchBarView
-from view.OverView import OverView
-from view.OverView import CategoryOverview
-from view.OverView import TimelineGraph
+from view.overview import OverView
+from view.overview import CategoryOverview
+from view.overview import TimelineGraph
 from view.MRIPanelView import MRIPanelView, ProbabilityPanel
 from view.MRIPanelView import StagePanel
 from view.MRIPanelView import MRISequencePanel
