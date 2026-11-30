@@ -190,6 +190,8 @@ class MainView(QMainWindow):
 # --------------------------------------------------------------------------
 # adds all left, middle and right section under searchbar
         main_window_layout.addLayout(main_layout)
+        main_window_layout.setContentsMargins(0, 0, 0, 0)
+        main_window_layout.setSpacing(0)
 
 # putts all layout on central widget
         central_widget.setLayout(main_window_layout)

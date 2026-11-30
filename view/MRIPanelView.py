@@ -12,6 +12,7 @@ class MRIPanelView(QFrame):
 
         # Main layout for MRI panel
         layout = QVBoxLayout()
+        layout.setContentsMargins(0, 0, 0, 0)
 
         # Horizontal separator line between sequence selection and prediction results
         line = QFrame()
