@@ -11,7 +11,7 @@ class MainController(QWidget):
         self.view = view
         self.model = model
 
-        # Opret Explore-model og -controller
+        # create model and controller and pass to the controller so it can control them
         self.explorer_model = ExploreModel(db_handler=self.model)
         self.explorer_controller = ExploreController(
             view=self.view.explore_page,
@@ -19,12 +19,12 @@ class MainController(QWidget):
             right_panel=self.view.mri_panel,
         )
 
-        # Kobl søgefeltet øverst, så Enter på et PatientID indlæser patienten
+        # Search bar user, can be changed for whenever it is implemented
         self.view.search_bar.search_input.returnPressed.connect(
             self._on_patient_search
         )
 
-        # Midlertidig test-visning indtil højre panel får tjekbokse
+        # Here is the features should be implemented, when they are done, or just delete
         test_features = [
             "Sum Entropy",
             "Dependence Entropy",
@@ -39,7 +39,7 @@ class MainController(QWidget):
         self.view.explore_page.update_table(
             dates, test_features, self.explorer_model.get_table_rows(test_features, dates)
 )
-
+    # When searching for patient, can be removed or moved to another, only implemented to test
     def _on_patient_search(self):
         patient_id = self.view.search_bar.search_input.text().strip()
         if patient_id:

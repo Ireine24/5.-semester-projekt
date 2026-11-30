@@ -7,12 +7,13 @@ class ExploreView(QWidget):
         self._expanded_section: str | None = None
         self._setup_ui()
 
+    # Main function for setting up the ui for the explore page
     def _setup_ui(self):
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(15, 5, 15, 10)
         main_layout.setSpacing(10)
 
-        # --- Fælles top-linje (datospænd bliver altid synligt) ---
+        # Top line
         header_row = QHBoxLayout()
         header_row.addSpacing(28)
         header_row.addStretch()
@@ -33,7 +34,7 @@ class ExploreView(QWidget):
 
         main_layout.addLayout(header_row)
 
-        # --- Øverste sektion: Graf ---
+        # Graph
         self.graph_container = QWidget()
         graph_layout = QVBoxLayout(self.graph_container)
         graph_layout.setContentsMargins(0, 0, 0, 0)
@@ -42,13 +43,13 @@ class ExploreView(QWidget):
         self.graph_widget = RadiomicsGraphWidget()
         graph_layout.addWidget(self.graph_widget)
 
-        # --- Vandret adskillelseslinje ---
+        # Separating line between graph and table
         self.separator = QFrame()
         self.separator.setFrameShape(QFrame.Shape.HLine)
         self.separator.setFixedHeight(1)
         self.separator.setStyleSheet("background-color: #cccccc; border: none;")
 
-        # --- Nederste sektion: Tabel ---
+        # Table
         self.table_container = QWidget()
         table_row = QHBoxLayout(self.table_container)
         table_row.setContentsMargins(0, 5, 0, 0)
@@ -70,6 +71,7 @@ class ExploreView(QWidget):
         main_layout.addWidget(self.separator)
         main_layout.addWidget(self.table_container, stretch=4)
 
+    # Creates the expand button
     def _create_expand_button(self) -> QPushButton:
         btn = QPushButton("⤢")
         btn.setFixedSize(28, 28)
@@ -89,6 +91,7 @@ class ExploreView(QWidget):
         """)
         return btn
 
+    # Toggles between the expanded and normal look
     def _toggle_expand(self, section: str):
         if self._expanded_section == section:
             self._expanded_section = None
@@ -113,7 +116,7 @@ class ExploreView(QWidget):
             self.expand_table_btn.setText("⤡" if show_table else "⤢")
             self.table_widget.set_expanded(show_table)
 
-    # --- Offentlige metoder kaldt af ExploreController ---
+    # Updates the text at the top to reflect the newest selected dates
     def update_date_range(self, dates: list[str]):
         if not dates:
             self.date_range_label.setText("<b>CHANGES</b> (ingen datoer valgt)")
@@ -124,6 +127,7 @@ class ExploreView(QWidget):
                 f"<b>CHANGES</b> from <b>{dates[0]}</b> to <b>{dates[-1]}</b>"
             )
 
+    # Methods updates graph and table when new dates are selected
     def update_graph(self, dates: list[str], series: dict[str, dict]):
         self.graph_widget.plot_features(dates, series)
 
@@ -131,6 +135,7 @@ class ExploreView(QWidget):
         self.table_widget.populate(dates, features, rows)
 
 
+# Class used to plot the graph with matplotlib in pyqt6
 class RadiomicsGraphWidget(QWidget):
     def __init__(self):
         super().__init__()
@@ -142,14 +147,16 @@ class RadiomicsGraphWidget(QWidget):
         self.canvas.setMinimumHeight(260)
         layout.addWidget(self.canvas)
 
+    # Draws the graph
     def plot_features(self, dates: list[str], series: dict[str, dict]):
+        # Clear the old plot if a plot is there
         self.figure.clear()
         ax = self.figure.add_subplot(111)
         ax.set_facecolor("white")
 
         self.figure.subplots_adjust(left=0.13, right=0.73, top=0.92, bottom=0.14)
 
-        # Pile på x- og y-aksen
+        # Arrows for x and y axis
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
         ax.spines["left"].set_linewidth(1.4)
@@ -157,12 +164,12 @@ class RadiomicsGraphWidget(QWidget):
         ax.plot(0, 1, "^k", transform=ax.transAxes, clip_on=False, markersize=5)
         ax.plot(1, 0, ">k", transform=ax.transAxes, clip_on=False, markersize=5)
 
-        # Diskret 0%-linje
+        
         ax.axhline(y=0, color="#cccccc", linestyle=":", linewidth=1.0, zorder=0)
 
         x_positions = list(range(len(dates)))
 
-        # Lodrette stiplede linjer ved efterfølgende undersøgelsesdatoer
+        # Makes vertical striped lines
         for x in x_positions[1:]:
             ax.axvline(x=x, color="black", linestyle="--", linewidth=1.0, zorder=1)
 
@@ -191,6 +198,7 @@ class RadiomicsGraphWidget(QWidget):
                 fontsize=11,
             )
         else:
+            # If there are no data, draw nothing, otherwise draw the data
             marker_style = "o" if len(dates) == 1 else None
             for feature_name, data in series.items():
                 values = data["values"]
@@ -228,7 +236,7 @@ class RadiomicsGraphWidget(QWidget):
             for handle in legend.legend_handles:
                 handle.set_linewidth(6.0)
 
-        # X-akse
+        # x axis
         if dates:
             ax.set_xticks(x_positions)
             ax.set_xticklabels(dates, fontweight="bold", fontsize=9)
@@ -238,7 +246,7 @@ class RadiomicsGraphWidget(QWidget):
             ax.set_xticks([])
         ax.tick_params(axis="x", length=0, pad=8)
 
-        # Y-akse med dynamiske procent-trin
+        # y axis with dynamic percentes 
         if not all_values or max(abs(v) for v in all_values) <= 20:
             ticks = [-20, -10, 0, 10, 20]
             ax.set_ylim(-25, 25)
@@ -268,6 +276,7 @@ class RadiomicsGraphWidget(QWidget):
             ticks = [y_min_tick + i * step for i in range(num_steps + 1)]
             ax.set_ylim(y_min_tick - step * 0.25, y_max_tick + step * 0.35)
 
+        # Labales and update the view
         ax.set_yticks(ticks)
         ax.set_yticklabels([f"{int(t)}%" for t in ticks], fontweight="bold", fontsize=9)
         ax.set_ylabel("Change [%]", fontweight="bold", fontsize=9, labelpad=6)
@@ -275,8 +284,9 @@ class RadiomicsGraphWidget(QWidget):
 
         self.canvas.draw()
 
-
+# Class for drawing the table
 class RadiomicsTableWidget(QTableWidget):
+    # Setup the table
     def __init__(self):
         super().__init__()
         self._min_row_height = 44
@@ -286,6 +296,7 @@ class RadiomicsTableWidget(QTableWidget):
         self.setShowGrid(True)
         self._apply_style(font_size=12)
 
+    # Styling of the table
     def _apply_style(self, font_size: int):
         self.setStyleSheet(f"""
             QTableWidget {{
@@ -306,16 +317,19 @@ class RadiomicsTableWidget(QTableWidget):
             }}
         """)
 
+    # Changes the table when expanded
     def set_expanded(self, expanded: bool):
         self._min_row_height = 56 if expanded else 44
         self._apply_style(font_size=15 if expanded else 12)
         self.horizontalHeader().setMinimumHeight(54 if expanded else 44)
         self._update_row_sizing()
 
+    # Called everytime the table shifts size
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self._update_row_sizing()
 
+    # Updates the size of the rows when chaning size of the table
     def _update_row_sizing(self):
         row_count = self.rowCount()
         if row_count == 0:
@@ -335,11 +349,13 @@ class RadiomicsTableWidget(QTableWidget):
                 if self.rowHeight(r) != target_h:
                     self.setRowHeight(r, target_h)
 
+    # Populates the table with data
     def populate(self, dates: list[str], features: list[str], rows: list[list[str]]):
         self.clear()
         self.setRowCount(len(dates))
         self.setColumnCount(1 + len(features))
 
+        # Build headers for each column
         headers = ["Date:"] + [f"{feat}\n[Δ%]" for feat in features]
         self.setHorizontalHeaderLabels(headers)
 
@@ -354,7 +370,7 @@ class RadiomicsTableWidget(QTableWidget):
 
         bold_font = QFont()
         bold_font.setBold(True)
-
+        # Insert dates and values
         for row_idx, date_str in enumerate(dates):
             date_text = f"{date_str}\nBaseline" if row_idx == 0 else date_str
             date_item = QTableWidgetItem(date_text)
@@ -369,5 +385,5 @@ class RadiomicsTableWidget(QTableWidget):
                     item = QTableWidgetItem(cell_text)
                     item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                     self.setItem(row_idx, col_idx, item)
-
+        # Adjust table to new amount of rows
         self._update_row_sizing() 
