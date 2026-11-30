@@ -1,14 +1,13 @@
 from bibli import *
 
 from view.PatientInformationView import PatientInformationView
-from view.PatientInformationView import NotePanel
+from view.PatientInformationView import PreviousNote
+from view.PatientInformationView import Note
 from view.SearchBarView import SearchBarView
 from view.OverView import OverView
 from view.OverView import CategoryOverview
 from view.OverView import TimelineGraph
-from view.MRIPanelView import MRIPanelView, ProbabilityPanel
-from view.MRIPanelView import StagePanel
-from view.MRIPanelView import MRISequencePanel
+from view.MRIPanelView import MRIPanelView, MRISequencePanel, ProbabilityPanel, ProbabilityExplanation, StagePanel, StageExplanation, DurationPanel
 from view.ExploreView import ExploreView
 
 
@@ -53,6 +52,8 @@ class MainView(QMainWindow):
 
         self.search_bar = SearchBarView()
         main_window_layout = QVBoxLayout()
+        #Remove the default margin around the main window, allowing widgets to extend to the edges of the window.
+        main_window_layout.setContentsMargins(0, 0, 0, 0) 
         upper_layout = QHBoxLayout()
         upper_layout.addWidget(self.search_bar)
         main_window_layout.addLayout(upper_layout)
@@ -68,10 +69,15 @@ class MainView(QMainWindow):
         left_layout.setContentsMargins(0, 0, 0, 0)
         left_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
-        patient_panel = PatientInformationView()
-        note_panel = NotePanel()
+        self.patient_panel = PatientInformationView()
+        previous_notepanel = PreviousNote()
+        note_panel = Note()
 
-        left_layout.addWidget(patient_panel)
+        left_layout.addWidget(self.patient_panel)
+        left_layout.addWidget(
+        previous_notepanel,
+            alignment=Qt.AlignmentFlag.AlignTop
+        )
         left_layout.addWidget(note_panel)
 # --------------------------------------------------------------------------
 

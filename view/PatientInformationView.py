@@ -1,11 +1,8 @@
 from bibli import *
 
-
-
 class PatientInformationView(QWidget):
     def __init__(self):
         super().__init__()
-
         self.setup_ui()
 
     def setup_ui(self):
@@ -20,29 +17,29 @@ class PatientInformationView(QWidget):
                 """)
 
         # Patient data
-        patient_id = QLabel("      ID: xxxxx")
-        patient_id.setStyleSheet("""
+        self.patient_id = QLabel("      ID: xxxxx")
+        self.patient_id.setStyleSheet("""
             font-size: 14px;
             font-weight: bold;
             color: #333333;
         """)
         
-        age = QLabel("      Age: xxxxxxxxxxxxx")
-        age.setStyleSheet("""
+        self.age = QLabel("      Age: xxxxxxxxxxxxx")
+        self.age.setStyleSheet("""
                     font-size: 14px;
                     font-weight: bold;
                     color: #333333;
                 """)
         
-        gender = QLabel("      Gender: xxxxxxxxxxxx")
-        gender.setStyleSheet("""
+        self.gender = QLabel("      Gender: xxxxxxxxxxxx")
+        self.gender.setStyleSheet("""
                     font-size: 14px;
                     font-weight: bold;
                     color: #333333;
                 """)
         
-        examinations = QLabel("      Examinations: xxxxxxx")
-        examinations.setStyleSheet("""
+        self.examinations = QLabel("      Examinations: xxxxxxx")
+        self.examinations.setStyleSheet("""
                     font-size: 14px;
                     font-weight: bold;
                     color: #333333;
@@ -50,10 +47,10 @@ class PatientInformationView(QWidget):
 
       
         layout.addWidget(title)
-        layout.addWidget(patient_id)
-        layout.addWidget(age)
-        layout.addWidget(gender)
-        layout.addWidget(examinations)
+        layout.addWidget(self.patient_id)
+        layout.addWidget(self.age)
+        layout.addWidget(self.gender)
+        layout.addWidget(self.examinations)
         layout.addSpacing(20)
 
 
@@ -63,31 +60,64 @@ class PatientInformationView(QWidget):
         self.setFixedWidth(250)
         self.setFixedHeight(150)
 
+    def updatePatientInformation(self, PatientID, age, gender, examinations):
+        
+        # Update patient information labels
+        self.patient_id.setText(f"      ID: {PatientID}")
+        self.age.setText(f"      Age: {age}")
+        self.gender.setText(f"      Gender: {gender}")
+        self.examinations.setText(f"      Examinations: {examinations}")
+
 class NotePanel(QFrame):
+     pass
+
+class PreviousNote(QFrame):
+    def __init__(self):
+            super().__init__()
+    
+            self.setup_ui()
+    
+    def setup_ui(self):
+            layout = QVBoxLayout()
+    
+            # title
+            title = QLabel("Previous notes")
+            title.setStyleSheet("""
+                        font-size: 14px;
+                        font-weight: bold;
+                        color: #333333;
+                        text-align: center;
+                    """)    
+            
+            layout.setAlignment(Qt.AlignmentFlag.AlignCenter) #centers all in the widget
+
+            layout.addWidget(title)
+            layout.addSpacing(20)
+            self.setLayout(layout)
+            layout.addStretch()   # skubber evt. efterfølgende widgets ned
+
+            # Fast bredde som i mockuppet
+            self.setFixedWidth(250)
+            self.setFixedHeight(200)
+
+      
+
+class Note(QFrame):
     def __init__(self):
         super().__init__()
 
         self.setFrameShape(QFrame.Shape.StyledPanel)
 
-        layout = QVBoxLayout()
+        main_layout = QVBoxLayout()
 
-        self.notes_label = QLabel("Previous notes")
-        self.notes_label.setAlignment(
-            Qt.AlignmentFlag.AlignCenter
-        )
 
-        self.notes_label.setStyleSheet("""
-        color: black;
-        font-size: 16px;
-        font-weight: bold;
-        """)
 
         # add note buttom of left section
         self.note_input = QTextEdit()
 
         self.note_input.setStyleSheet("""
             QTextEdit {
-            border: 2px solid black;
+            border: 1px solid gray;
             background-color: white;
             color: black;
             }
@@ -95,56 +125,67 @@ class NotePanel(QFrame):
         
         self.note_input.setPlaceholderText("Add note")
 
-        self.save_button = QPushButton("save note")
-        self.save_button.setStyleSheet("""
-            QPushButton {
-            border: 2px solid black;
+
+        # add note buttom of left section
+        self.signature = QTextEdit()
+        
+        self.signature.setStyleSheet("""
+            QTextEdit {
+            border: 1px solid gray;
             background-color: white;
             color: black;
             }
         """)
 
+        self.signature.setPlaceholderText("Add signature")
+
         self.cancel_button = QPushButton("cancel")
-        self.cancel_button.setStyleSheet("""
-                    QPushButton {
-                    border: 2px solid black;
-                    background-color: white;
-                    color: black;
-                    }
-                """)
-
+        self.save_button = QPushButton("save note")
         self.submit_button = QPushButton("submit")
-        self.submit_button.setStyleSheet("""
-            QPushButton {
-            border: 2px solid black;
-            background-color: white;
-            color: black;
-                    }
-        """)
 
-        # existing notes
-        notes_previous= QLabel("""
+        buttons = [
+            self.save_button,
+            self.cancel_button,
+            self.submit_button,
+        ]
 
-            02-06-2026 (IJR)​
-            New treatment to stabilize fibrosis started.​
+        
+     
+        for btn in buttons:
+            btn.setFixedSize(80, 30)
+ 
+            btn.setStyleSheet("""
+                QPushButton {
+                    border: 1px solid gray;
+                    background-color: white;
+                    font-size: 10px;
+                    font-weight: bold;
+                    text-align: center;
+                }
+ 
+                QPushButton:hover {
+                    background-color: #f0f0f0;
+                }
+ 
+                QPushButton:pressed {
+                    background-color: #e0e0e0;
+                }
+            """) 
 
-            06-07-2025 (CBR)
-            Fibrosis has increased
 
-            21-08-2024 (MHB)​
-            Early CP.
-        """)
+        button_layout = QHBoxLayout()
 
-        layout.addWidget(self.notes_label)
-        layout.addWidget(self.notes_label)
-        layout.addWidget(notes_previous)
+        button_layout.addWidget(self.save_button)
+        button_layout.addWidget(self.submit_button)
+        button_layout.addWidget(self.cancel_button)
 
-        layout.addStretch()
+        self.note_input.setFixedHeight(110)
+        self.signature.setFixedHeight(30)
 
-        layout.addWidget(self.note_input)
-        layout.addWidget(self.save_button)
-        layout.addWidget(self.cancel_button)
-        layout.addWidget(self.submit_button)
+        main_layout.addStretch()  # Skubber alt ned i bunden
+        main_layout.addWidget(self.signature)
+        main_layout.addWidget(self.note_input)
+        main_layout.addLayout(button_layout)  # under the buttons
 
-        self.setLayout(layout)
+        self.setLayout(main_layout)
 

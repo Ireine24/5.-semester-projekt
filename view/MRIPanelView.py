@@ -1,13 +1,19 @@
 from bibli import *
 
+from datetime import datetime
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.figure import Figure
 
+
+# Right-side MRI panel containing sequence selection
 class MRIPanelView(QFrame):
     def __init__(self):
         super().__init__()
 
+        # Main layout for MRI panel
         layout = QVBoxLayout()
 
-
+        # Horizontal separator line between sequence selection and prediction results
         line = QFrame()
         line.setFrameShape(QFrame.Shape.HLine)
         line.setFrameShadow(QFrame.Shadow.Plain)
@@ -19,124 +25,473 @@ class MRIPanelView(QFrame):
             }
         """)
 
+        # Create widgets used in MRI panel
         self.mri_sequence = MRISequencePanel()
         self.probability = ProbabilityPanel()
         self.stage = StagePanel()
+        self.duration = DurationPanel()
 
+        # Add widgets to layout
         layout.addWidget(self.mri_sequence)
         layout.addWidget(line)
+
         layout.addWidget(self.probability)
         layout.addWidget(self.stage)
+
+        layout.addWidget(self.duration)
+        layout.addWidget(line)
+        
         layout.addStretch()
-
         self.setLayout(layout)
-
    
+    #Shows ProbabilityPanel and StagePanel when user is on Overview page
+    def showOverviewPanels(self):
+        self.probability.show()
+        self.stage.show()
+        self.duration.hide()
+    
+    #Hides ProbabilityPanel and StagePanel when user is on Explore page
+    def hideOverviewPanels(self):
+        self.probability.hide()
+        self.stage.hide()
+        self.duration.show()
 
 
+
+# ----------------------------------mri_sequence-------------------------------------------
+#Allows the user to switch between SSFSE and FIESTA sequences
 class MRISequencePanel(QFrame):
+
+    # Signal to notify when a sequence is selected
+    sequence_selected = pyqtSignal(str)
+
     def __init__(self):
         super().__init__()
 
         layout = QVBoxLayout()
 
+        # Panel title
         title = QLabel("MRI SEQUENCE")
-
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
+        # MRI sequence buttons
         self.ssfse_btn = QPushButton("SSFSE")
         self.fiesta_btn = QPushButton("FIESTA")
+
+        # Emit the selected sequence when a button is clicked
+        self.ssfse_btn.clicked.connect(lambda: self.sequence_selected.emit("SSFSE"))
+        self.fiesta_btn.clicked.connect(lambda: self.sequence_selected.emit("FIESTA"))
+
+        # Center all widgets inside the panel
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter) #centers all in the widget
 
         layout.addWidget(title)
         layout.addWidget(self.ssfse_btn)
         layout.addWidget(self.fiesta_btn)
 
+        # Create a button group so only one sequence can be selected at a time and adds them to the group
+        self.sequence_group = QButtonGroup(self)
+        self.sequence_group.setExclusive(True)
+        self.sequence_group.addButton(self.ssfse_btn)
+        self.sequence_group.addButton(self.fiesta_btn)
+        
         buttons = [
                 self.ssfse_btn,
                 self.fiesta_btn,
          ]
  
+        # Format both buttons: Allows buttons to remain selected after being clicked and same size for both buttons
         for btn in buttons:
+            btn.setCheckable(True)
             btn.setFixedSize(200, 30)
  
+            #When pused the button changes from blue with white text to white with black text
             btn.setStyleSheet("""
                  QPushButton {
-                     border: 1px solid gray;
-                     background-color: white;
-                     font-size: 18px;
-                     font-weight: bold;
-                     text-align: center;
+                    background-color: #1d1a7a;
+                    color: white;
+                    border: 1px solid gray;
+                    font-size: 18px;
+                    font-weight: bold;
+                    text-align: center;
                  }
  
-                 QPushButton:hover {
-                     background-color: #f0f0f0;
-                 }
- 
-                 QPushButton:pressed {
-                     background-color: #e0e0e0;
+                QPushButton:checked {
+                    background-color: white;
+                    color: black;
                  }
             """)
+
+        # Default selected sequence
+        self.ssfse_btn.setChecked(True)
 
         self.setLayout(layout)
 
 
+# ----------------------------------probability-------------------------------------------
+# Displays probability prediction of CP
 class ProbabilityPanel(QFrame):
     def __init__(self):
         super().__init__()
 
         layout = QVBoxLayout()
 
+         # Section title
         title = QLabel("PROBABILITY")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        probability_box = QLabel("CP\n67%")
-        probability_box.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        #Placeholder prediction value (later this value should be loaded from the model)
+        self.probability_box = QLabel("CP\n--%")
+        self.probability_box.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        bg_color = QColor("#f48f8f")
-        probability_box.setStyleSheet(f"""
-            background-color: {bg_color.name()};
+        # Stores the feature names and corresponding feature contributions used later in the prediction explanation window
+        self.feature_names = []
+        self.contributions = []
+
+        # No patient is seletec yet
+        self.current_probability = None
+
+        #Background color for prediction box is white prior to patient selection
+        self.probability_box.setStyleSheet(f"""
+            background-color: white;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 15px;
+            border: 1px solid lightgray;
+        """)
+
+        # ⓘ-Button opens explanation window
+        explanation = QPushButton("ⓘ Explain prediction")
+        explanation.clicked.connect(self.showProbabilityExplanation)
+
+        layout.addWidget(title)
+        layout.addWidget(self.probability_box)
+        layout.addWidget(explanation)
+
+        self.setLayout(layout)
+
+    # Updates the displayed CP probability and stores the corresponding feature information used for explanation
+    def updateProbability(self, probability, feature_names=None, contributions=None):
+
+        # Store probability for later use in the explanation window
+        self.current_probability = probability
+
+        # Update the displayed probability value with 0 decimals
+        self.probability_box.setText(f"CP\n{probability:.0%}")
+
+        # Color code prediction:
+        if probability <= 0.50:
+            color = "#a7f48f"
+        else:
+            color = "#f48f8f"
+
+        # Apply the color coding to the probability box
+        self.probability_box.setStyleSheet(f"""
+            background-color: {color};
             font-size: 20px;
             font-weight: bold;
             padding: 15px;
         """)
 
-        explanation = QLabel("ⓘ Explain prediction")
+        # Store feature names for the explanation window
+        if feature_names is not None:
+            self.feature_names = feature_names
 
-        layout.addWidget(title)
-        layout.addWidget(probability_box)
-        layout.addWidget(explanation)
+        # Store feature contributions for the explanation window
+        if contributions is not None:
+            self.contributions = contributions
+
+    #Opens dialog window explaining prediction (the dialog window creates new window displayed on top of the main window - the user must close the dialog before continuing to work in the main window)
+    def showProbabilityExplanation(self):
+        
+        # Show error message if no patient has been selected yet
+        ## IMPORTANT we must decide how we should make these
+        if self.current_probability is None:
+            QMessageBox.information( 
+                self,
+                "No Patient Selected",
+                "Please select a patient first."
+            )
+            return
+
+        #Create and open the prediction explanation dialog, passing the current feature names, feature contributions and probability prediction to the explanation window
+        dialog = ProbabilityExplanation(self.feature_names, self.contributions, self.current_probability)
+        dialog.exec()
+
+
+#Pop-up window showing feature contributions to the prediction
+class ProbabilityExplanation(QDialog):
+    def __init__(self, feature_names, contributions, probability):
+        super().__init__()
+
+        # Configure dialog window
+        self.setWindowTitle("Prediction Explanation")
+        self.resize(700, 400)
+        layout = QVBoxLayout()
+
+        #Color coating explanation:
+        if probability <= 0.50:
+            risk_text = "LOW CP RISK (≤ 50%)"
+            risk_color = "#a7f48f"
+        else:
+            risk_text = "HIGH CP RISK (> 50%)"
+            risk_color = "#f48f8f" 
+
+        # Create label displaying the current CP risk category
+        risk_label = QLabel(risk_text)
+
+        risk_label.setAlignment(
+            Qt.AlignmentFlag.AlignCenter
+        )
+
+        # Apply color coding corresponding to the current CP risk
+        risk_label.setStyleSheet(f"""
+            background-color: {risk_color};
+            font-size: 14px;
+            font-weight: bold;
+            padding: 10px;
+        """)
+
+        layout.addWidget(risk_label)
+
+        # Create matplotlib figure
+        figure = Figure(figsize=(7, 4))
+
+        # Canvas allows matplotlib figure to be displayed inside a PyQt widget
+        canvas = FigureCanvas(figure)
+
+        # Create axis used for plotting
+        ax = figure.add_subplot(111)
+
+        # The five radiomic features used by the selected prediction model and their contributions to the current patient's prediction
+        features = feature_names
+        weights = contributions
+
+        # Assign colors based on contribution (same color coding as in LaTex): Blue  = positive contribution; Orange = negative contribution
+        colors = [
+            "#4C92C3" if w > 0 else "#D98A73"
+            for w in weights
+        ]
+
+        # Create horizontal bar plot; draw vertical line at x = 0; labels and plot title
+        ax.barh(features, weights, color=colors)
+        ax.axvline(0, color="black")
+        ax.set_xlabel("Feature Contribution")
+        ax.set_title("Feature Importance")
+        figure.tight_layout()
+
+        # Add plot to dialog layout
+        layout.addWidget(canvas)
 
         self.setLayout(layout)
 
 
-
+# ----------------------------------stage-------------------------------------------
+#Displays disease stage
 class StagePanel(QFrame):
     def __init__(self):
         super().__init__()
 
         layout = QVBoxLayout()
 
+        # Section title
         title = QLabel("STAGE")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        stage_box = QLabel("Moderate [3]")
-        stage_box.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        # Placeholder stage prediction (later this should be loaded from the model)
+        self.stage_box = QLabel("stage --\n")
+        self.stage_box.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        bg1_color = QColor("#f0c04f")
-        stage_box.setStyleSheet(f"""
-            background-color: {bg1_color.name()};
+        # Background color for stage classification is white prior to patient selection
+        self.stage_box.setStyleSheet(f"""
+            background-color: white;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 15px;
+            border: 1px solid lightgray;
+        """)
+
+        # ⓘ-Button opens explanation window
+        explanation = QPushButton("ⓘ Explain staging")
+        explanation.clicked.connect(self.showStageExplanation)
+
+        layout.addWidget(title)
+        layout.addWidget(self.stage_box)
+        layout.addWidget(explanation)
+
+        self.setLayout(layout)
+
+    # Updates the displayed disease stage based on the patient's Cambridge Score and applies color coding
+    def updateStage(self, cambridge_score):
+
+        # Maps Cambridge Score values to stage descriptions
+        mapping = {
+            0: "stage 0 \n(Normal)",
+            1: "stage 1 \n(Equivocal)",
+            2: "stage 2 \n(Mild) ",
+            3: "stage 3\n(Moderate)",
+            4: "stage 4\n(Severe)"
+        }
+
+        # Store the current Cambridge Score for use
+        self.current_score = cambridge_score
+
+        # Update the displayed stage classification
+        self.stage_box.setText(
+            mapping.get(cambridge_score, "stage --\n")
+        ) 
+
+        # Apply color coding based on disease severity
+        if cambridge_score == 0:
+            color = "#a7f48f"
+        elif cambridge_score in [1, 2]:
+            color = "#f0c04f"
+        else:
+            color = "#f48f8f"  
+
+        # Update the stage panel color
+        self.stage_box.setStyleSheet(f"""
+            background-color: {color};
             font-size: 18px;
             font-weight: bold;
             padding: 15px;
         """)
 
-        explanation = QLabel("ⓘ Explain staging")
+    #Opens dialog window explaining prediction
+    def showStageExplanation(self):
 
-        layout.addWidget(title)
-        layout.addWidget(stage_box)
+        # Prevents opening the explanation window before a patient has been selected and a Cambridge Score has been loaded
+        if not hasattr(self, "current_score"):
+            QMessageBox.information(
+                self,
+                "No Patient Selected",
+                "Please select a patient first."
+            )   
+            return
+
+        # Create and open the stage explanation dialog using the currently loaded Cambridge Score
+        dialog = StageExplanation(self.current_score)
+        dialog.exec()
+
+
+#Pop-up window showing an explanation of the stages
+class StageExplanation(QDialog):
+    def __init__(self, cambridge_score):
+        super().__init__()
+
+        # Configure dialog window
+        self.setWindowTitle("Stage Explanation")
+        self.resize(700, 400)
+        layout = QVBoxLayout()
+
+        # Determine severity category and corresponding color based on the patient's Cambridge Score
+        if cambridge_score == 0:
+            status = "Normal"
+            color = "#a7f48f"
+        elif cambridge_score in [1, 2]:
+            status = "Equivocal-Mild"
+            color = "#f0c04f"
+        else:
+            status = "Moderate-Severe"
+            color = "#f48f8f"
+
+        # Display the severity category using the matching color
+        severity_label = QLabel(status)
+        severity_label.setAlignment(
+            Qt.AlignmentFlag.AlignCenter
+        )
+        severity_label.setStyleSheet(f"""
+            background-color: {color};
+            font-size: 18px;
+            font-weight: bold;
+            padding: 10px;
+        """)
+
+        layout.addWidget(severity_label)
+
+        # Description of the stage classification system
+        explanation = QLabel("""
+            Disease severity is categorized into five stages:
+            • 0 - Normal
+            • 1 - Equivocal
+            • 2 - Mild
+            • 3 - Moderate
+            • 4 - Severe
+         """)
+
+        explanation.setWordWrap(True)
+
         layout.addWidget(explanation)
 
         self.setLayout(layout)
+
+
+# ----------------------------------duration-------------------------------------------
+# Displays Duration panel
+class DurationPanel(QFrame):
+    def __init__(self):
+        super().__init__()
+
+        layout = QVBoxLayout()
+
+         # Section title
+        title = QLabel("DURATION")
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(title)
+
+        # Layout for examination checkboxes
+        self.checkbox_layout = QVBoxLayout()
+        layout.addLayout(self.checkbox_layout)
+
+        # Dictionary for storing examination checkboxes
+        self.examination_checkboxes = {}
+
+        self.setLayout(layout)
+
+
+    # Make the checklist of examinations for the patient
+    def setExaminations(self, examinations):
+        # Remove previously created checkboxes
+        for checkbox in self.examination_checkboxes.values():
+            self.checkbox_layout.removeWidget(checkbox)
+            checkbox.deleteLater()
+        self.examination_checkboxes.clear()
+
+        for examination in examinations:
+            examination_id = examination["ExaminationID"]
+            date = str(examination["Date"])
+
+            # Format the examination date
+            try:
+                formatted_date = datetime.strptime(
+                    date, "%Y%m%d"
+                ).strftime("%d/%m/%Y")
+            except ValueError:
+                formatted_date = date
+
+            checkbox = QCheckBox(formatted_date)
+
+            # Automatically select all examinations by default
+            checkbox.setChecked(True)
+
+            # Connect checkbox changes to the selection method
+            checkbox.toggled.connect(self.getSelectedExaminations)
+
+            self.checkbox_layout.addWidget(checkbox)
+            self.examination_checkboxes[examination_id] = checkbox
+
+        # Get all initially checked examinations
+        self.getSelectedExaminations()
+
+    # Save the selected examination_ids
+    def getSelectedExaminations(self):
+        selected = [
+            examination_id
+            for examination_id, checkbox
+            in self.examination_checkboxes.items()
+            if checkbox.isChecked()
+        ]
+        print("Selected examinations:", selected)
+        return selected
 
 

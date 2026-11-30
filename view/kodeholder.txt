@@ -47,7 +47,7 @@
 
         self.explore_btn.setStyleSheet("""
             QPushButton {
-                background-color: #1a1a6b;
+                background-color: #0b0b52;
                 color: white;
                 border: 1px solid gray;
                 padding: 10px 30px;
