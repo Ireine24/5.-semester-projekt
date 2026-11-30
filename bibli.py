@@ -1,4 +1,3 @@
-from __future__ import annotations
 # bibli.py
 
 from PyQt6.QtWidgets import (
