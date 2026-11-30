@@ -142,6 +142,7 @@ class ExploreController:
         if exclude_widget is not None:
             self._bind_exclude_widget(exclude_widget)
 
+    # Helper method, searches through objekts and finds the first attribute that matches the name given in the function
     @staticmethod
     def _find_first_attr(obj: QWidget, names: list[str]):
         for name in names:
@@ -149,6 +150,7 @@ class ExploreController:
                 return getattr(obj, name)
         return None
 
+    # Method for handling the connecting of dates to different types of widgets: QDateEdit, QComboBox, QLineEdit
     def _bind_single_date_widget(self, widget: QWidget, setter):
         if isinstance(widget, QDateEdit):
             widget.dateChanged.connect(
@@ -158,12 +160,13 @@ class ExploreController:
         elif isinstance(widget, QComboBox):
             widget.currentTextChanged.connect(setter)
             if widget.currentText():
-                setter(widget.currentText(), refesh=False)
+                setter(widget.currentText(), refresh=False)
         elif isinstance(widget, QLineEdit):
             widget.editingFinished.connect(lambda: setter(widget.text()))
             if widget.text():
                 setter(widget.text(), refresh=False)
 
+    # Connects a widgets to the excluded dates
     def _bind_exclude_widget(self, widget: QWidget):
         if isinstance(widget, QListWidget):
             def on_list_changed():
@@ -189,7 +192,7 @@ class ExploreController:
             widget.currentTextChanged.connect(self.toggle_excluded_date)
 
     # Date filtering
-
+    # Sets the from date
     def set_from_date(self, date_value: str | QDate | None, 
         refresh: bool = True):
         if isinstance(date_value, QDate):
@@ -197,7 +200,7 @@ class ExploreController:
         self.from_date = self.model.normalize_date_str(date_value)
         if refresh:
             self.refresh_view()
-
+    # Sets the to date
     def set_to_date(self, date_value: str | QDate | None,
         refresh: bool = True):
         if isinstance(date_value, QDate):
@@ -205,7 +208,7 @@ class ExploreController:
         self.to_date = self.model.normalize_date_str(date_value)
         if refresh:
             self.refresh_view()
-
+    # Dictionary that sets the excluded dates for the patient, updates whenever it is changed
     def set_excluded_dates(self, dates: list[str] | set[str], refresh: bool = True):
         self.excluded_dates = {
             norm
@@ -214,7 +217,7 @@ class ExploreController:
         }
         if refresh:
             self.refresh_view()
-
+    # Removes one date or adds one date to the excluded list and updates the view
     def toggle_excluded_date(self, date_str: str):
         norm = self.model.normalize_date_str(date_str)
         if not norm:
@@ -225,6 +228,7 @@ class ExploreController:
             self.excluded_dates.add(norm)
         self.refresh_view()
 
+    # Function that updates all three date filters and updates view
     def set_date_filter(
         self,
         from_date: str | QDate | None = None,
@@ -236,7 +240,7 @@ class ExploreController:
         self.set_excluded_dates(excluded_dates or [], refresh=False)
         self.refresh_view()
 
-    # Checkbox synchonization
+    # Synchronises all feature-checkboxes, when a groupcheckbox is checked or unchecked
     def _on_group_toggled(self, group_name: str, is_checked: bool):
         if self._syncing_checkboxes:
             return
@@ -251,6 +255,7 @@ class ExploreController:
 
         self.refresh_view()
 
+    # Connects a feature checkbox to the view, and makes sure when a feature is un/checked, it updates the view accordingly
     def _on_feature_toggled(self, feature_name: str, _is_checked: bool):
         if self._syncing_checkboxes:
             return
@@ -272,6 +277,7 @@ class ExploreController:
 
         self.refresh_view()
 
+    # Returns a list of all the names of the features that are checked
     def get_selected_features(self) -> list[str]:
         selected = []
         for feature_name in self.model.get_all_features():
