@@ -5,6 +5,7 @@ from controller.ExploreController import ExploreController
 from controller.PatientController import PatientController
 from controller.MRIPanelController import SequenceController, MRIPanelController
 from controller.NotesController import NotesController
+from controller.OverviewController import OverviewController
 
 class MainController(QWidget):
     def __init__(self, view, model):
@@ -20,6 +21,14 @@ class MainController(QWidget):
         # Initializse MRIPanel Controllers
         self.SequenceController = SequenceController(self.view.mri_panel, self.model)
         self.MRIPanelController = MRIPanelController(self.view, self.model)
+        
+        # Initialize the OverviewController and connect it to the Overview View.
+        self.overview_controller = OverviewController(
+            overview_view=self.view.overview_page,
+            db_handler=self.model,
+            patient_controller=self.PatientController,
+            mri_panel=self.view.mri_panel,
+        )
 
         # create model and controller and pass to the controller so it can control them
         self.explorer_model = ExploreModel(db_handler=self.model)

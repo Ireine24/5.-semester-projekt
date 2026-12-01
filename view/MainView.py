@@ -2,7 +2,7 @@ from bibli import *
 
 from view.PatientInformationView import PatientInformationView, PreviousNote, Note
 from view.SearchBarView import SearchBarView
-from view.OverView import OverView, CategoryOverview, TimelineGraph
+from view.OverView import OverView, CategoryButtonOverview, CategoryTimelineWidget
 from view.MRIPanelView import SettingsPanelView, MRISequencePanel, ProbabilityPanel, ProbabilityExplanation, StagePanel, StageExplanation, DurationPanel
 from view.ExploreView import ExploreView
 
@@ -141,27 +141,10 @@ class MainView(QMainWindow):
         line = QFrame()
         line.setFrameShape(QFrame.Shape.HLine)
 
-# goes under the header(RADIOMICS LABEL, AND OVERVIEW/EXPLORE labels) in the middle layout section
-        self.date_label = QLabel(
-            "CHANGES FROM 01/06/2026 to 11/10/2026"
-        )
-
-        self.date_label.setAlignment(
-        Qt.AlignmentFlag.AlignCenter
-        )
-        self.date_label.setStyleSheet("""
-            color: black;
-            font-size: 16px;
-            font-weight: bold;
-        
-        """)
         middle_layout = QVBoxLayout()
-          
           
         middle_layout.addLayout(header_layout)
         middle_layout.addWidget(line)
-        middle_layout.addSpacing(45)
-        middle_layout.addWidget(self.date_label)
         middle_layout.addWidget(self.stacked_widget)
 
 # makes the app go to the selected page overview og explore
@@ -200,9 +183,7 @@ class MainView(QMainWindow):
         main_layout.addLayout(right_layout, 20)
 
     def _show_overview(self):
-        self.date_label.setVisible(True)
         self.stacked_widget.setCurrentWidget(self.overview_page)
 
     def _show_explore(self):
-        self.date_label.setVisible(False)
         self.stacked_widget.setCurrentWidget(self.explore_page) 
