@@ -52,20 +52,12 @@ class MainController(QWidget):
             right_panel=self.view.mri_panel,
         )
 
-        # Here is the features should be implemented, when they are done, or just delete
-        test_features = [
-            "Sum Entropy",
-            "Dependence Entropy",
-            "Difference Entropy",
-            "Joint Entropy",
-        ]
+    
         dates = self.explorer_model.get_available_dates()
         self.view.explore_page.update_date_range(dates)
-        self.view.explore_page.update_graph(
-            dates, self.explorer_model.get_plot_series(test_features, dates)
-        )
-        self.view.explore_page.update_table(
-            dates, test_features, self.explorer_model.get_table_rows(test_features, dates)
+        # Update explore when switching between SSFSE and FIESTA
+        self.view.mri_panel.mri_sequence.sequence_selected.connect(
+            self.explorer_controller.load_from_db_handler
         )
 
 # save notecontroller as attribute self-attribut
