@@ -1,5 +1,6 @@
 from bibli import *
 from model.ProbabilityModel import ProbabilityModel
+from model.MRIPanelModel import SettingsPanelModel
 
 #Controls MRI sequence selection: handles switching between SSFSE and FIESTA
 class SequenceController:
@@ -15,7 +16,7 @@ class SequenceController:
 
         # Connect sequence buttons to controller methods
         self.mri_panel.mri_sequence.ssfse_btn.clicked.connect(self.selectSSFSE)
-        self.mri_panel.mri_sequence.fiesta_btn.clicked.connect(self.selectFIESTA) ## IMPORTANT: error - When FIESTA is selected prior to patient selection the program crases due to self.db_handler.allData does not exist yet
+        self.mri_panel.mri_sequence.fiesta_btn.clicked.connect(self.selectFIESTA) 
         self.mri_panel.mri_sequence.sequence_selected.connect(self.updateProbability) 
 
     # Selects SSFSE sequence
@@ -41,7 +42,7 @@ class SequenceController:
 
         # Retrieve all loaded patient data from the database handler
         allData = self.db_handler.allData
-        probability, contributions, feature_names = (
+        probability, contributions, feature_names, coefficients = (
             self.probability_model.EstimateProbability(
                 sequence,
                 allData
@@ -50,7 +51,8 @@ class SequenceController:
         self.mri_panel.probability.updateProbability(
             probability, 
             feature_names, 
-            contributions
+            contributions,
+            coefficients
         )
 
 
@@ -79,7 +81,7 @@ class MRIPanelController:
 
     # Hides ProbabilityPanel and StagePanel when user navigates to Explore
     def showExplore(self):
-        self.main_view.mri_panel.hideOverviewPanels() # Add showExplorePanels when implemented
+        self.main_view.mri_panel.showExplorePanels() # Add showExplorePanels when implemented
 
     # Loads examinations belonging to selected patient
     def loadExaminations(self):

@@ -57,7 +57,7 @@ class SettingsPanelView(QFrame):
         self.features_panel.hide()
     
     #Hides ProbabilityPanel and StagePanel when user is on Explore page
-    def hideOverviewPanels(self):
+    def showExplorePanels(self):
         self.probability.hide()
         self.stage.hide()
         self.duration.show()
@@ -142,6 +142,8 @@ class ProbabilityPanel(QFrame):
     def __init__(self):
         super().__init__()
 
+        self.coefficients = []
+
         layout = QVBoxLayout()
 
          # Section title
@@ -179,7 +181,10 @@ class ProbabilityPanel(QFrame):
         self.setLayout(layout)
 
     # Updates the displayed CP probability and stores the corresponding feature information used for explanation
-    def updateProbability(self, probability, feature_names=None, contributions=None):
+    def updateProbability(self, probability, feature_names=None, contributions=None, coefficients=None):
+
+        if coefficients is not None:
+            self.coefficients = coefficients
 
         # Store probability for later use in the explanation window
         self.current_probability = probability
@@ -223,13 +228,13 @@ class ProbabilityPanel(QFrame):
             return
 
         #Create and open the prediction explanation dialog, passing the current feature names, feature contributions and probability prediction to the explanation window
-        dialog = ProbabilityExplanation(self.feature_names, self.contributions, self.current_probability)
+        dialog = ProbabilityExplanation(self.feature_names, self.contributions, self.coefficients, self.current_probability)
         dialog.exec()
 
 
 #Pop-up window showing feature contributions to the prediction
 class ProbabilityExplanation(QDialog):
-    def __init__(self, feature_names, contributions, probability):
+    def __init__(self, feature_names, contributions, coefficients, probability):
         super().__init__()
 
         # Configure dialog window
@@ -273,16 +278,26 @@ class ProbabilityExplanation(QDialog):
 
         # The five radiomic features used by the selected prediction model and their contributions to the current patient's prediction
         features = feature_names
-        weights = contributions
+        contribution = contributions
 
-        # Assign colors based on contribution (same color coding as in LaTex): Blue  = positive contribution; Orange = negative contribution
-        colors = [
-            "#4C92C3" if w > 0 else "#D98A73"
-            for w in weights
-        ]
+        # Assign colors based on feature contribution to the prediction:
+        # Red   = contributes towards CP
+        # Green = contributes away from CP
+        colors = []
+        
+        for coefficient, contribution in zip(
+            coefficients,
+            contributions
+        ):
+            if coefficient * contribution > 0:
+                colors.append("#f48f8f")
+            else:
+                colors.append("#a7f48f")
+
+
 
         # Create horizontal bar plot; draw vertical line at x = 0; labels and plot title
-        ax.barh(features, weights, color=colors)
+        ax.barh(features, contributions, color=colors)
         ax.axvline(0, color="black")
         ax.set_xlabel("Feature Contribution")
         ax.set_title("Feature Importance")
