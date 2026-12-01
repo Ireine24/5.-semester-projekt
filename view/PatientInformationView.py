@@ -89,9 +89,6 @@ class PatientInformationView(QWidget):
         self.gender.setText(f"{gender}".capitalize())
         self.examinations.setText(f"{examinations}")
 
-class NotePanel(QFrame):
-     pass
-
 class PreviousNote(QFrame):
     def __init__(self):
             super().__init__()
