@@ -67,18 +67,16 @@ class MainView(QMainWindow):
 # left side section
         left_layout = QVBoxLayout()
         left_layout.setContentsMargins(0, 0, 0, 0)
-        left_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
+        left_layout.setSpacing(8) 
 
         self.patient_panel = PatientInformationView()
-        previous_notepanel = PreviousNote()
-        note_panel = Note()
+        self.previous_notepanel = PreviousNote()
+        self.note_panel = Note()
 
-        left_layout.addWidget(self.patient_panel)
-        left_layout.addWidget(
-        previous_notepanel,
-            alignment=Qt.AlignmentFlag.AlignTop
-        )
-        left_layout.addWidget(note_panel)
+        left_layout.addWidget(self.patient_panel, 0)       # fixed placing top
+        left_layout.addWidget(self.previous_notepanel, 1)  # 1 filles space between patient panel and notepanel
+        left_layout.addWidget(self.note_panel, 0)          # fixed placing buttom
+
 # --------------------------------------------------------------------------
 
         # middle section

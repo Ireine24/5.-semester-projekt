@@ -1,6 +1,7 @@
-# model/db_handler.py
 import sqlite3
 from pathlib import Path
+from datetime import datetime
+from bibli import *
 
 
 class DBHandler:
@@ -88,6 +89,8 @@ class DBHandler:
         # Return the retrieved patient notes (NoteID, PatientID, Note, CreatedAt and Signature)
         return patientNotes
 
+
+
     # METHOD: Retrieves radiomics data (ExaminationID, SequenceType, CategoryName, FeatureName and FeatureValue)
     def getRadiomics(self,PatientID):
         
@@ -118,3 +121,39 @@ class DBHandler:
                 
         # Return the retrieved radiomics data (ExaminationID, SequenceType, CategoryName, FeatureName and FeatureValue)
         return radiomics
+
+    def add_note(self, content: str):
+        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO PatientNote (Content, CreatedAt)
+                VALUES (?, ?)
+                """,
+                (content, timestamp)
+            )
+            conn.commit()
+
+    def get_all_notes(self):
+        with self._connect() as conn:
+            cursor = conn.execute(
+                """
+                SELECT PatientNote, Content, CreatedAt
+                FROM PatientNote
+                ORDER BY PatientNote DESC
+                """
+            )
+            return cursor.fetchall()
+
+
+    def delete_note(self, note_id: int):
+        with self._connect() as conn:
+            conn.execute(
+                """
+                DELETE FROM PatientNote
+                WHERE PatientNote = ?
+                """,
+                (note_id,)
+            )
+            conn.commit()

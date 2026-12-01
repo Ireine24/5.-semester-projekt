@@ -1,7 +1,5 @@
-from PyQt6.QtWidgets import (
-    QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
-    QLineEdit, QPushButton, QFrame, QScrollArea
-)
+from bibli import *
+
 from model.ExploreModel import ExploreModel
 from controller.ExploreController import ExploreController
 from controller.PatientController import PatientController
@@ -53,4 +51,12 @@ class MainController(QWidget):
         )
         self.view.explore_page.update_table(
             dates, test_features, self.explorer_model.get_table_rows(test_features, dates)
-)
+        )
+# save notecontroller as attribute self-attribut
+        self.notes_controller = NotesController(
+            model=self.model,  # Ret til self.model, hvis du har kaldt den det øverst i MainController
+            note_panel=self.view.note_panel,
+            previous_notepanel=self.view.previous_notepanel
+        )
+       
+
