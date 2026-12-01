@@ -297,4 +297,7 @@ class Note(QFrame):
     def set_note_text(self, text: str):
         self.note_input.setPlainText(text)
 
+    def get_signature(self) -> str:
+        return self.signature.toPlainText().strip()
+
    

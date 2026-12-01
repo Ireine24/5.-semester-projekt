@@ -38,6 +38,10 @@ class NotesController:
         if self.current_patient_id is None:
             return
 
+        signature = self._get_valid_signature()
+        if signature is None:
+            return
+    
         content = self.note_panel.get_note_text().strip()
         if not content:
             return
@@ -46,7 +50,7 @@ class NotesController:
             self.model.delete_note(self.editing_note_id)
             self.editing_note_id = None
 
-        self.model.add_note(self.current_patient_id, content)
+        self.model.add_note(self.current_patient_id, content, signature)
         self.note_panel.clear_note_input()
         self.note_panel.save_button.setText("Save")
         self.load_notes()
@@ -88,9 +92,33 @@ class NotesController:
 
 
     def delete_note(self):
+        signature = self._get_valid_signature()
+        if signature is None:
+            return
         note_id = self.previous_notepanel.get_selected_note_id()
         if note_id is None:
                      return
      
         self.model.delete_note(note_id)
         self.load_notes()   
+
+
+    def _get_valid_signature(self):
+        signature = self.note_panel.get_signature()
+        if not signature:
+            QMessageBox.warning(
+                self.note_panel,
+                "Missing signature",
+                "Please enter a signature before continuing."
+            )
+            return None
+
+        if not self.model.signature_exists(signature):
+            QMessageBox.warning(
+                self.note_panel,
+                "Invalid signature",
+                "The entered signature does not exist in the database."
+            )
+            return None
+
+        return signature

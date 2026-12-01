@@ -134,15 +134,15 @@ class DBHandler:
         return patientNotes
 
 
-    def add_note(self, patient_id: int, content: str):
+    def add_note(self, patient_id: int, content: str, signature: str):
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
         with self._connect() as conn:
             conn.execute(
                 """
-                INSERT INTO PatientNote (PatientID, Note, CreatedAt)
-                VALUES (?, ?, ?)
+                INSERT INTO PatientNote (PatientID, Note, Signature, CreatedAt)
+                VALUES (?, ?, ?, ?)
                 """,
-                (patient_id, content, timestamp)
+                (patient_id, content, signature, timestamp)
             )
             conn.commit()
 
@@ -182,4 +182,13 @@ class DBHandler:
                 (content, note_id)
             )
             conn.commit()
+
+    def signature_exists(self, signature: str) -> bool:
+        with self._connect() as conn:
+            cursor = conn.execute(
+                # Udskift TABELNAVN med tabellen, hvor gyldige signaturer ligger (f.eks. Staff eller PatientNote)
+                "SELECT 1 FROM Physician WHERE Signature = ?",
+                (signature,)
+            )
+            return cursor.fetchone() is not None
 #-----------------------------------------------------------------------------------------------------------------------------------------
