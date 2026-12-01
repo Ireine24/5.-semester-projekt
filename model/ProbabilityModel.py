@@ -36,8 +36,11 @@ class ProbabilityModel:
 
         # Calculate feature contributions
         contributions = self.CalculateContributions(model, features_scaled) 
-        
-        return probability, contributions, feature_names
+
+        # Retrieve model coefficients
+        coefficients = model.coef_[0]
+
+        return probability, contributions, feature_names, coefficients
 
     def CalculateContributions(self, model, features_scaled):
 
