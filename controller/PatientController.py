@@ -5,6 +5,7 @@ from PyQt6.QtCore import pyqtSignal, QObject
 class PatientController(QObject):
     patient_selected = pyqtSignal()
 
+#-----------------------------------------------------------------------------------------------------------------------------------------
     def __init__(self,search_bar,db_handler, patient_panel, mri_panel):
         super().__init__()
         self.search_bar = search_bar
@@ -20,6 +21,7 @@ class PatientController(QObject):
         # Connect the patient_selected signal to the updatePatientInformation method
         self.patient_selected.connect(self.updatePatientInformation)
 
+#-----------------------------------------------------------------------------------------------------------------------------------------
     def searchPatient(self):
 
         # Retrieve user input as text
@@ -42,11 +44,12 @@ class PatientController(QObject):
             self.search_bar.showError("Please enter a valid Patient ID (1-56)")
             return
 
+        # Store the ID of the currently selected patient. current_patient_id attribute hold vaqlue from from Patient ID
         self.current_patient_id = PatientID
         # Update patient information
         self.patient_selected.emit()
         
-
+#-----------------------------------------------------------------------------------------------------------------------------------------
     def updatePatientInformation(self):
 
         # Retrieve relevant patient information

@@ -4,9 +4,7 @@ from bibli import *
 class PatientInformationView(QWidget):
     def __init__(self):
         super().__init__()
-        self.setup_ui()
-
-    def setup_ui(self):
+        
         layout = QVBoxLayout()
         layout.setContentsMargins(25, 15, 25, 15)
         layout.setSpacing(12)
@@ -89,13 +87,15 @@ class PatientInformationView(QWidget):
         self.gender.setText(f"{gender}".capitalize())
         self.examinations.setText(f"{examinations}")
 
+
+
+#-----------------------------------------------------------------------------------------------------------------------------------------
+
+#-----------------------------------------------------------------------------------------------------------------------------------------
 class PreviousNote(QFrame):
     def __init__(self):
             super().__init__()
     
-            self.setup_ui()
-    
-    def setup_ui(self):
             layout = QVBoxLayout()
     
             # title
@@ -143,6 +143,11 @@ class PreviousNote(QFrame):
             return None
         return selected_item.data(Qt.ItemDataRole.UserRole)
 
+
+#-----------------------------------------------------------------------------------------------------------------------------------------
+#handles note input field in app. Handles clearing text after save, and expansion of input field
+#handles buttons under note input field: save, edit and delete buttons
+#-----------------------------------------------------------------------------------------------------------------------------------------
 class Note(QFrame):
     def __init__(self):
         super().__init__()
@@ -151,7 +156,7 @@ class Note(QFrame):
     
         main_layout = QVBoxLayout()
 
-        # ---------------------------------------------------------------------------------------------------------------------
+        # -----------------
         # add note buttom of left section
         self.note_input = QTextEdit()
 
@@ -165,7 +170,7 @@ class Note(QFrame):
         
         self.note_input.setPlaceholderText("Add note")
 
-        # ---------------------------------------------------------------------------------------------------------------------
+        # ------------------------------------------
         #Expand button code
 
         self.is_expanded = False  # Track whether the note input field is currently expanded
@@ -200,7 +205,7 @@ class Note(QFrame):
 
         self.expand_button.clicked.connect(self.toggle_expand)  # Connect expand button click to toggle_expand
 
-        # --------------------------------------------------------------------------
+        # -----------------------------------------------------
 
         # add note buttom of left section
         self.signature = QTextEdit()
@@ -215,22 +220,21 @@ class Note(QFrame):
 
         self.signature.setPlaceholderText("Add signature")
 
-        self.cancel_button = QPushButton("cancel")
-        self.save_button = QPushButton("save note")
-        self.submit_button = QPushButton("submit")
-        self.delete_button = QPushButton("Delete")
+        self.save_button = QPushButton("Save note")
+        self.edit_button = QPushButton("Edit Note")
+
+        self.delete_button = QPushButton("Delete Note")
 
         buttons = [
             self.save_button,
-            self.cancel_button,
-            self.submit_button,
+            self.edit_button,
             self.delete_button
         ]
 
         
      
         for btn in buttons:
-            btn.setFixedSize(50, 30)
+            btn.setFixedSize(75, 30)
  
             btn.setStyleSheet("""
                 QPushButton {
@@ -254,8 +258,7 @@ class Note(QFrame):
         button_layout = QHBoxLayout()
 
         button_layout.addWidget(self.save_button)
-        button_layout.addWidget(self.submit_button)
-        button_layout.addWidget(self.cancel_button)
+        button_layout.addWidget(self.edit_button)
         button_layout.addWidget(self.delete_button)
 
         

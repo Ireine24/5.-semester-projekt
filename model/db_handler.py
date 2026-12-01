@@ -7,11 +7,13 @@ from bibli import *
 class DBHandler:
     def __init__(self):
         self.db_path = Path("dataset.db")
-
+        
+# Open and return a connection to the SQLite database
     def _connect(self):
         return sqlite3.connect(self.db_path)
-    
-    # METHOD: Retrieves all data (Patient Information, Examinations, Patient Notes and Radiomics Data) associated with given PatientID 
+
+#-----------------------------------------------------------------------------------------------------------------------------------------
+# METHOD: Retrieves all data (Patient Information, Examinations, Patient Notes and Radiomics Data) associated with given PatientID 
     def getAllData(self,PatientID):
     
         # Retrieve all data for the selected patient if it exists
@@ -38,7 +40,8 @@ class DBHandler:
              
         return allData
 
-    # METHOD: Retrieves Patient Information (PatientID & Gender)
+#-----------------------------------------------------------------------------------------------------------------------------------------
+# METHOD: Retrieves Patient Information (PatientID & Gender)
     def getPatient(self,PatientID):
         
         # Establish connection
@@ -55,8 +58,9 @@ class DBHandler:
 
         # Return the retrieved patient information (PatientID and Gender)
         return patient
-
-    # METHOD: Retrieves Examinations (ExaminationID, PatientID, Date, AgeAtFollowUp, CambridgeScore)
+    
+#-----------------------------------------------------------------------------------------------------------------------------------------
+# METHOD: Retrieves Examinations (ExaminationID, PatientID, Date, AgeAtFollowUp, CambridgeScore)
     def getExaminations(self,PatientID):
         
         # Establish connection
@@ -74,27 +78,8 @@ class DBHandler:
         # Return the retrieved examinations (ExaminationID, PatientID, Date, AgeAtFollowUp and Cambridge Score)
         return examinations
     
-    # METHOD: Retrieves patient notes (NoteID, PatientID, Note, CreatedAt, Signature)
-    def getPatientNote(self,PatientID):
-        
-        # Establish connection
-        conn = sqlite3.connect(self.db_path) 
-            
-        # Provides named column access (i.e. patientNotes["NoteID"]) instead of having to write index position [0,1...]
-        conn.row_factory = sqlite3.Row
-            
-        #SQL queries to retrieve patient notes
-        cursor = conn.cursor()
-        cursor.execute("""SELECT NoteID, PatientID, Note, CreatedAt, Signature FROM PatientNote WHERE PatientID = ?""",(PatientID,)) 
-        patientNotes = cursor.fetchall()
-        conn.close()
-            
-        # Return the retrieved patient notes (NoteID, PatientID, Note, CreatedAt and Signature)
-        return patientNotes
-
-
-
-    # METHOD: Retrieves radiomics data (ExaminationID, SequenceType, CategoryName, FeatureName and FeatureValue)
+#-----------------------------------------------------------------------------------------------------------------------------------------
+# METHOD: Retrieves radiomics data (ExaminationID, SequenceType, CategoryName, FeatureName and FeatureValue)
     def getRadiomics(self,PatientID):
         
         # Establish connection
@@ -124,6 +109,30 @@ class DBHandler:
                 
         # Return the retrieved radiomics data (ExaminationID, SequenceType, CategoryName, FeatureName and FeatureValue)
         return radiomics
+
+
+#-----------------------------------------------------------------------------------------------------------------------------------------
+#understående kode håndterer patient noterne
+#-----------------------------------------------------------------------------------------------------------------------------------------
+
+# METHOD: Retrieves patient notes (NoteID, PatientID, Note, CreatedAt, Signature)
+    def getPatientNote(self,PatientID):
+        
+        # Establish connection
+        conn = sqlite3.connect(self.db_path) 
+            
+        # Provides named column access (i.e. patientNotes["NoteID"]) instead of having to write index position [0,1...]
+        conn.row_factory = sqlite3.Row
+            
+        #SQL queries to retrieve patient notes
+        cursor = conn.cursor()
+        cursor.execute("""SELECT NoteID, PatientID, Note, CreatedAt, Signature FROM PatientNote WHERE PatientID = ?""",(PatientID,)) 
+        patientNotes = cursor.fetchall()
+        conn.close()
+            
+        # Return the retrieved patient notes (NoteID, PatientID, Note, CreatedAt and Signature)
+        return patientNotes
+
 
     def add_note(self, patient_id: int, content: str):
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -161,3 +170,6 @@ class DBHandler:
                 (note_id,)
             )
             conn.commit()
+
+
+#-----------------------------------------------------------------------------------------------------------------------------------------

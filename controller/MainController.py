@@ -53,6 +53,7 @@ class MainController(QWidget):
         self.view.explore_page.update_table(
             dates, test_features, self.explorer_model.get_table_rows(test_features, dates)
         )
+
 # save notecontroller as attribute self-attribut
         self.notes_controller = NotesController(
             model=self.model,  #x 
@@ -60,6 +61,7 @@ class MainController(QWidget):
             previous_notepanel=self.view.previous_notepanel
         )
 
+        #stays on selected patient
         self.PatientController.patient_selected.connect(
             lambda: self.notes_controller.set_patient(self.PatientController.current_patient_id)
         )
