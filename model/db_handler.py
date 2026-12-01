@@ -6,6 +6,7 @@ from pathlib import Path
 class DBHandler:
     def __init__(self):
         self.db_path = Path("dataset.db")
+        self.allData = None
 
     # METHOD: Retrieves all data (Patient Information, Examinations, Patient Notes and Radiomics Data) associated with given PatientID 
     def getAllData(self,PatientID):

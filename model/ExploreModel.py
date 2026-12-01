@@ -37,7 +37,7 @@ class ExploreModel:
         "Difference Entropy": QColor("#4DAF4A"),
         "Joint Entropy": QColor("#00A6A6"),
         "High Gray Level Emphasis": QColor("#377EB8"),
-        "Cluster SHade": QColor("#984EA3"),
+        "Cluster Shade": QColor("#984EA3"),
         "Imc2": QColor("#A65628"),
         "Sum Squares": QColor("#F781BF"),
         "Cluster Prominence": QColor("#66C2A5"),
@@ -91,7 +91,7 @@ class ExploreModel:
                 cursor.execute(
                     """
                     SELECT CategoryName, FeatureName
-                    FROM RadiomicsFeature
+                    FROM RadiomicFeature
                     ORDER BY CategoryName, FeatureName
                     """
                 )
@@ -380,8 +380,6 @@ class ExploreModel:
     def get_color(self, feature_name: str, index: int = 0) -> str:
         if feature_name in self.FEATURE_COLORS:
             color = self.FEATURE_COLORS[feature_name]
-        else:
-            color = self.FALLBACK_COLORS[index % len(self.FALLBACK_COLORS)]
         return color.name() if hasattr(color, "name") else color
 
     # Calculation of %Delta for graph and table
@@ -485,7 +483,3 @@ class ExploreModel:
                         row_cells.append(self._format_pct_delta(pct))
             rows.append(row_cells)
         return rows
-    
-        
-
-            

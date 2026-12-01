@@ -243,7 +243,7 @@ class ExploreController:
 
     # Synchronises all feature-checkboxes, when a groupcheckbox is checked or unchecked
     def _on_group_toggled(self, group_name: str, is_checked: bool):
-        if self._syncing_checkboxes:
+        if self._synching_checkboxes:
             return
 
         self._syncing_checkboxes = True
@@ -258,7 +258,7 @@ class ExploreController:
 
     # Connects a feature checkbox to the view, and makes sure when a feature is un/checked, it updates the view accordingly
     def _on_feature_toggled(self, feature_name: str, _is_checked: bool):
-        if self._syncing_checkboxes:
+        if self._synching_checkboxes:
             return
 
         group_name = self.model.get_group_for_feature(feature_name)
