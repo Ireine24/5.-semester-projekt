@@ -244,13 +244,6 @@ class Note(QFrame):
         self.setLayout(main_layout)
 
 
-
-
-
-
-
-        
-
     def get_note_text(self) -> str:
         return self.note_input.toPlainText().strip() # Return the entered note text without whitespace
 
