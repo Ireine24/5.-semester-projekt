@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (
     QAbstractItemView,
     QHeaderView,
     QTableWidget,
+    QInputDialog,
     QTableWidgetItem,
     QLineEdit, # with this a single-line text editing box can be made
     QHBoxLayout, #arrange widgets one beside the other horisontally and linearly 

@@ -171,5 +171,15 @@ class DBHandler:
             )
             conn.commit()
 
-
+    def update_note(self, note_id: int, content: str):
+        with self._connect() as conn:
+            conn.execute(
+                """
+                UPDATE PatientNote
+                SET Note = ?
+                WHERE NoteID = ?
+                """,
+                (content, note_id)
+            )
+            conn.commit()
 #-----------------------------------------------------------------------------------------------------------------------------------------

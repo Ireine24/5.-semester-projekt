@@ -12,11 +12,20 @@ class NotesController:
         # gets attribute note_panel and save_button, and the oject clicked and connects it to the method save_note
         self.note_panel.save_button.clicked.connect(self.save_note)
 
+        #edit note funktion
+        self.note_panel.edit_button.clicked.connect(self.edit_note)
+
+        #delete note button added to controller
+        self.note_panel.delete_button.clicked.connect(self.delete_note)
+
         # collect excisting notes and previous notes when program starts
         self.load_notes()
         self.note_panel.delete_button.clicked.connect(self.handle_delete_note)
 
+
     def set_patient(self, patient_id):
+        self.editing_note_id = None
+        self.note_panel.save_button.setText("Save note")
         try:
             print("Modtog fra signal:", type(patient_id), patient_id)
             self.current_patient_id = patient_id
@@ -26,17 +35,21 @@ class NotesController:
             traceback.print_exc()
 
     def save_note(self):
-        print("ID:", self.current_patient_id, "| Tekst:", repr(self.note_panel.get_note_text()))
         if self.current_patient_id is None:
             return
-        
-        text = self.note_panel.get_note_text() # Get the entered note text from the note panel
-        if not text: #stop if the text is empty so blank notes are not saved
+
+        content = self.note_panel.get_note_text().strip()
+        if not content:
             return
 
-        self.model.add_note(self.current_patient_id, text)
+        if self.editing_note_id is not None:
+            self.model.delete_note(self.editing_note_id)
+            self.editing_note_id = None
+
+        self.model.add_note(self.current_patient_id, content)
         self.note_panel.clear_note_input()
-        self.load_notes()  # Opdate previous notes
+        self.note_panel.save_button.setText("Save")
+        self.load_notes()
 
     def load_notes(self):
         if self.current_patient_id is None:
@@ -55,3 +68,29 @@ class NotesController:
 
         self.model.delete_note(note_id)  # Delete the note from the database through model
         self.load_notes()                # Refresh the list and update amount of notes 
+
+    def edit_note(self):
+        note_id = self.previous_notepanel.get_selected_note_id()
+        if note_id is None or self.current_patient_id is None:
+            return
+
+        notes = self.model.getPatientNote(self.current_patient_id)
+        current_text = next(
+            (n["Note"] for n in notes if n["NoteID"] == note_id),
+            None
+        )
+        if current_text is None:
+            return
+
+        self.editing_note_id = note_id
+        self.note_panel.set_note_text(current_text)
+        self.note_panel.save_button.setText("Update")
+
+
+    def delete_note(self):
+        note_id = self.previous_notepanel.get_selected_note_id()
+        if note_id is None:
+                     return
+     
+        self.model.delete_note(note_id)
+        self.load_notes()   

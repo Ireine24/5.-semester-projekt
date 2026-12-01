@@ -93,9 +93,10 @@ class PatientInformationView(QWidget):
 
 #-----------------------------------------------------------------------------------------------------------------------------------------
 class PreviousNote(QFrame):
+    edit_note_requested = pyqtSignal(int, str)
     def __init__(self):
             super().__init__()
-    
+
             layout = QVBoxLayout()
     
             # title
@@ -135,6 +136,7 @@ class PreviousNote(QFrame):
             item = QListWidgetItem(f"[{created_at}] {content}")
             item.setData(Qt.ItemDataRole.UserRole, note_id)  # Store the database ID invisibly on the list item
             self.notes_list.addItem(item)
+            
 
     def get_selected_note_id(self):
         # Return the database ID of the currently selected note, or None if nothing is selected
@@ -220,10 +222,10 @@ class Note(QFrame):
 
         self.signature.setPlaceholderText("Add signature")
 
-        self.save_button = QPushButton("Save note")
-        self.edit_button = QPushButton("Edit Note")
+        self.save_button = QPushButton("Save")
+        self.edit_button = QPushButton("Edit")
 
-        self.delete_button = QPushButton("Delete Note")
+        self.delete_button = QPushButton("Delete")
 
         buttons = [
             self.save_button,
@@ -291,5 +293,8 @@ class Note(QFrame):
             self.note_input.setFixedHeight(80)   # Restore the default height
             self.expand_button.setText("⤢")
             self.expand_button.setToolTip("Expand note")
+
+    def set_note_text(self, text: str):
+        self.note_input.setPlainText(text)
 
    
