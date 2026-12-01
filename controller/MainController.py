@@ -53,17 +53,12 @@ class MainController(QWidget):
             lambda: self.SequenceController.updateProbability("SSFSE")
         )  
 
-        # create model and controller and pass to the controller so it can control them
-        self.explorer_model = ExploreModel(db_handler=self.model)
-        self.explorer_controller = ExploreController(
-            view=self.view.explore_page,
-            model=self.explorer_model,
-            right_panel=self.view.mri_panel,
-        )
-
         # Update explore when switching between SSFSE and FIESTA
         self.view.mri_panel.mri_sequence.sequence_selected.connect(
             self.explorer_controller.load_from_db_handler
+        )
+        self.view.overview_page.category_selected.connect(
+            self._on_overview_category_selected
         )
 
 # save notecontroller as attribute self-attribut
@@ -77,3 +72,7 @@ class MainController(QWidget):
         self.PatientController.patient_selected.connect(
             lambda: self.notes_controller.set_patient(self.PatientController.current_patient_id)
         )
+
+    def _on_overview_category_selected(self, category: str):
+        self.explorer_controller.select_group(category)
+        self.view.explore_btn.click()
