@@ -28,15 +28,17 @@ from PyQt6.QtWidgets import (
     QListWidgetItem # This is an object repræsenting af single element (row) in the QListWidget
 )
 
-from PyQt6.QtCore import Qt, QDate
-from PyQt6.QtGui import QFont
-from PyQt6.QtGui import QColor
-from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import Qt, QDate, pyqtSignal, QObject
+from PyQt6.QtGui import QFont, QColor
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
-from datetime import datetime
+from datetime import date, datetime
+from pathlib import Path
 import sqlite3
 import math
 import random
 import re
+import pickle
+import pandas as pd
+import traceback

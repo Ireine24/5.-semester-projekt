@@ -1,12 +1,8 @@
 from bibli import *
 
-from datetime import datetime
-from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
-from matplotlib.figure import Figure
-
 
 # Right-side MRI panel containing sequence selection
-class MRIPanelView(QFrame):
+class SettingsPanelView(QFrame):
     def __init__(self):
         super().__init__()
 

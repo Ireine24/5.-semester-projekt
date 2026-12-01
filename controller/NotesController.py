@@ -1,5 +1,4 @@
 from bibli import *
-import traceback
 
 class NotesController:
     def __init__(self, model, note_panel, previous_notepanel): #Initializes the new object (self) and receives the model and view components as parameters.
