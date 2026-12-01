@@ -52,9 +52,6 @@ class MainController(QWidget):
             right_panel=self.view.mri_panel,
         )
 
-    
-        dates = self.explorer_model.get_available_dates()
-        self.view.explore_page.update_date_range(dates)
         # Update explore when switching between SSFSE and FIESTA
         self.view.mri_panel.mri_sequence.sequence_selected.connect(
             self.explorer_controller.load_from_db_handler
