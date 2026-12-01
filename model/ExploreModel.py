@@ -36,8 +36,11 @@ class ExploreModel:
         self.feature_colors: dict[str, str] = {}
 
         if self.db_handler is not None and hasattr(self.db_handler, "getFeatureGroups"):
-            self.feature_groups = self.db_handler.getFeatureGroups()
-
+            raw_groups = self.db_handler.getFeatureGroups()
+            self.feature_groups = {
+                group: [self.clean_feature_name(f) for f in features]
+                for group, features in raw_groups.items()
+            }
         self.examinations: dict[str, dict[str, float]] = {}
 
 
@@ -77,8 +80,9 @@ class ExploreModel:
             val = row["FeatureValue"]
             if date_str is None or val is None:
                 continue
-            
-            parsed.setdefault(date_str, {})[row["FeatureName"]] = float(val)
+
+            feature_name = self.clean_feature_name(row["FeatureName"])
+            parsed.setdefault(date_str, {})[feature_name] = float(val)
 
         self.examinations = self._sort_examinations(parsed)
         return self.get_available_dates()
@@ -275,3 +279,16 @@ class ExploreModel:
                         row_cells.append(self._format_pct_delta(pct))
             rows.append(row_cells)
         return rows
+
+    @staticmethod
+    def clean_feature_name(name: str) -> str:
+        # Removes original and the feature category
+        cleaned = re.sub(
+            r"^original_(glcm|gldm|firstorder)_",
+            "",
+            str(name).strip(),
+            flags=re.IGNORECASE,
+        )
+        # Adds a space between capital letters i.e. ClusterShade becomes Cluster Shade
+        cleaned = re.sub(r"(?<=[a-z])(?=[A-Z])"," ", cleaned)
+        return cleaned
