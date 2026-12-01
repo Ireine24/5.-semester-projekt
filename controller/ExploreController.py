@@ -8,13 +8,10 @@ class ExploreController:
 
         self.group_checkboxes: dict[str, QCheckBox] = {}
         self.feature_checkboxes: dict[str, QCheckBox] = {}
-        self._synching_checkboxes = False
+        self._syncing_checkboxes = False
 
         self.current_patient_id: int | str | None = None
         self.current_sequence_type: str = "SSFSE"
-
-        self.from_date: str | None = None
-        self.to_date: str | None = None
         self.excluded_dates: set[str] = set()
 
         if right_panel is not None:
@@ -22,65 +19,52 @@ class ExploreController:
         else:
             self.refresh_view()
 
-    # Reads patients examinations from db and resets datefilters
-    def load_patient(
-        self, patient_id: int | str, sequence_type: str | None = None
-    ):
-        
-        self.current_patient_id = patient_id
+    # Reads patient data directly from db_handler.allData (is called when patient_selected)
+    def load_from_db_handler(self, sequence_type: str | None = None):
         if sequence_type is not None:
-            self.current_sequence_type = sequence_type
+            self.model.current_sequence_type = sequence_type.strip()
 
-        available_dates = self.model.load_patient_examinations(
-            patient_id, self.current_sequence_type
-        )
+        db_handler = getattr(self.model, "db_handler", None)
+        all_data = getattr(db_handler, "allData", None) if db_handler else None
 
-        self.from_date = available_dates[0] if available_dates else None
-        self.to_date = available_dates[-1] if available_dates else None
-        self.excluded_dates.clear()
+        print("--- Debug Explore ---")
+        print("all_data er None?:", all_data is None)
+        if all_data is not None:
+            print("Antal Examinations:", len(all_data["Examinations"]))
+            print("Antal Radiomics:", len(all_data["Radiomics"]))
+            seqs = {row["SequenceType"]for row in all_data["Radiomics"]}
+            print("Sekvenser i DB:", seqs, "| Valgt:", self.model.current_sequence_type)
+            new_patient_id = all_data["Patient"]["PatientID"]
+            if new_patient_id != self.current_patient_id:
+                self.excluded_dates.clear()
 
-        if self.right_panel is not None and hasattr(self.right_panel, "set_available_dates"):
-            self.right_panel.set_available_dates(available_dates)
-
+            dates = self.model.load_from_all_data(
+                all_data, self.model.current_sequence_type
+            )
+            print("Indlæste datoer i ExploreModel:", dates)
+            self.current_patient_id = new_patient_id
+        
         self.refresh_view()
 
-    # Bare slet det lort her
-    def set_sequence_type(self, sequence_type: str):
-        """Switches MRI sequence and reloads data"""
-        self.current_sequence_type = sequence_type.strip()
-        if self.current_patient_id is not None:
-            self.load_patient(self.current_patient_id, self.current_sequence_type)
-        else:
-            self.refresh_view()
 
     # Connect to right panel
     def connect_right_panel(self, right_panel: QWidget):
         self.right_panel = right_panel
         self._connect_checkboxes(right_panel)
         self._connect_date_controls(right_panel)
-        self._connect_sequence_controls(right_panel)
         self.refresh_view()
 
-    connect_parameter_panel = connect_right_panel
-
-    # Method for checking and switching sequence, not relevant rn
-    def _connect_sequence_controls(self, panel: QWidget):
-        if hasattr(panel, "sequenceChanged"):
-            panel.sequenceChanged.connect(self.set_sequence_type)
-            return
-
-        # Prob has to be changed, matched to the current version in mripanelview
-        seq_container = getattr(panel, "mri_sequence", panel)
-        ssfse_btn = getattr(seq_container, "ssfse_btn", None)
-        fiesta_btn = getattr(seq_container, "fiesta_btn", None)
-
-        if ssfse_btn is not None:
-            ssfse_btn.clicked.connect(lambda: self.set_sequence_type("SSFSE"))
-        if fiesta_btn is not None:
-            fiesta_btn.clicked.connect(lambda: self.set_sequence_type("FIESTA"))
-
-    # Funktion for registering when a checkbox is checked
+    # Finds and connects group and feature checkboxes in the right panel
     def _connect_checkboxes(self, panel: QWidget):
+        features_panel = getattr(panel, "features_panel", None)
+        if features_panel is not None and hasattr(features_panel, "set_feature_groups"):
+            features_panel.set_feature_groups(self.model.feature_groups)
+            self.register_checkboxes(
+                features_panel.group_checkboxes,
+                features_panel.feature_checkboxes,
+            )
+            return
+        
         group_cbs = getattr(panel, "group_checkboxes", None)
         feature_cbs = getattr(panel, "feature_checkboxes", None)
 
@@ -120,28 +104,22 @@ class ExploreController:
                 lambda checked, f=feature_name: self._on_feature_toggled(f, checked)
             )
 
-    # Connects the UI date filters with the models date handling
+    # Connects DurationPanel to the date filtering
     def _connect_date_controls(self, panel: QWidget):
-        if hasattr(panel, "durationChanged"):
-            panel.durationChanged.connect(self.set_date_filter)
-            return
+        duration_panel = getattr(panel, "duration", None)
+        if duration_panel is not None and hasattr(duration_panel, "dates_changed"):
+            duration_panel.dates_changed.connect(self.set_selected_dates)
 
-        from_widget = self._find_first_attr(
-            panel, ["from_date_edit", "from_date_combo", "from_date", "from_input"]
-        )
-        to_widget = self._find_first_attr(
-            panel, ["to_date_edit", "to_date_combo", "to_date", "to_input"]
-        )
-        exclude_widget = self._find_first_attr(
-            panel, ["exclude_dates_list", "exclude_combo", "exclude_input", "exclude_dates"]
-        )
-
-        if from_widget is not None:
-            self._bind_single_date_widget(from_widget, self.set_from_date)
-        if to_widget is not None:
-            self._bind_single_date_widget(to_widget, self.set_to_date)
-        if exclude_widget is not None:
-            self._bind_exclude_widget(exclude_widget)
+    def set_selected_dates(self, selected_dates: list[str]):
+        available = set(self.model.get_available_dates())
+        selected_norm = {
+            norm 
+            for d in selected_dates
+            if (norm := self.model.normalize_date_str(d)) is not None
+        }
+        self.excluded_dates = available - selected_norm
+        print("set_selected_dates:", selected_dates, "| excluded:", self.excluded_dates)
+        self.refresh_view()
 
     # Helper method, searches through objekts and finds the first attribute that matches the name given in the function
     @staticmethod
@@ -263,16 +241,17 @@ class ExploreController:
 
         group_name = self.model.get_group_for_feature(feature_name)
         if group_name and group_name in self.group_checkboxes:
-            group_features = self.model.get_features_for_group(group_name)
-            any_checked = any(
-                self.feature_checkboxes[f].isChecked()
-                for f in group_features
+            group_features = [
+                f
+                for f in self.model.get_features_for_group(group_name)
                 if f in self.feature_checkboxes
+            ]
+            all_checked = bool(group_features) and all(
+                self.feature_checkboxes[f].isChecked() for f in group_features
             )
-
             self._syncing_checkboxes = True
             try:
-                self.group_checkboxes[group_name].setChecked(any_checked)
+                self.group_checkboxes[group_name].setChecked(all_checked)
             finally:
                 self._syncing_checkboxes = False
 
@@ -280,25 +259,22 @@ class ExploreController:
 
     # Returns a list of all the names of the features that are checked
     def get_selected_features(self) -> list[str]:
-        selected = []
-        for feature_name in self.model.get_all_features():
-            cb = self.feature_checkboxes.get(feature_name)
-            if cb is not None and cb.isChecked():
-                selected.append(feature_name)
-        return selected
+        return [
+            feature_name
+            for feature_name in self.model.get_all_features()
+            if (cb := self.feature_checkboxes.get(feature_name)) is not None
+            and cb.isChecked()
+        ]
 
     # Update graph and table
     def refresh_view(self):
         selected_features = self.get_selected_features()
-        filtered_dates = self.model.get_filtered_dates(
-            from_date=self.from_date,
-            to_date=self.to_date,
-            excluded_dates=self.excluded_dates,
-        )
+        filtered_dates = self.model.get_filtered_dates(self.excluded_dates)
 
         plot_series = self.model.get_plot_series(selected_features, filtered_dates)
-        table_rows = self.model.get_table_rows(selected_features, filtered_dates)
+        valid_features = list(plot_series.keys())
+        table_rows = self.model.get_table_rows(valid_features, filtered_dates)
 
         self.view.update_date_range(filtered_dates)
         self.view.update_graph(filtered_dates, plot_series)
-        self.view.update_table(filtered_dates, selected_features, table_rows)
+        self.view.update_table(filtered_dates, valid_features, table_rows)

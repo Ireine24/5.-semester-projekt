@@ -20,6 +20,20 @@ class MainController(QWidget):
         # Initializse MRIPanel Controllers
         self.SequenceController = SequenceController(self.view.mri_panel, self.model)
         self.MRIPanelController = MRIPanelController(self.view, self.model)
+
+        # create model and controller and pass to the controller so it can control them
+        self.explorer_model = ExploreModel(db_handler=self.model)
+        self.explorer_controller = ExploreController(
+            view=self.view.explore_page,
+            model=self.explorer_model,
+            right_panel=self.view.mri_panel,
+        )
+
+        # Update explore when a patient is chosen
+        self.PatientController.patient_selected.connect(
+            self.explorer_controller.load_from_db_handler
+        )
+
         # Update MRI panel when a patient is selected
         self.PatientController.patient_selected.connect(
             self.MRIPanelController.loadExaminations
@@ -28,7 +42,7 @@ class MainController(QWidget):
         # Update probability when a patient is selected
         self.PatientController.patient_selected.connect(
             lambda: self.SequenceController.updateProbability("SSFSE")
-        )
+        )  
 
         # create model and controller and pass to the controller so it can control them
         self.explorer_model = ExploreModel(db_handler=self.model)

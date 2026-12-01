@@ -22,8 +22,6 @@ def main():
     view.showMaximized()
     sys.exit(app.exec())
 
-    window = QPushButton("Push Me")
-    window.show()
 
 # all code will only be executeted and app startet if startet from main
 if __name__ == "__main__":

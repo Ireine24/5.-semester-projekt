@@ -38,3 +38,5 @@ from matplotlib.figure import Figure
 from datetime import datetime
 import sqlite3
 import math
+import random
+import re
