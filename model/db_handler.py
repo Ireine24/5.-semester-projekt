@@ -8,6 +8,9 @@ class DBHandler:
     def __init__(self):
         self.db_path = Path("dataset.db")
 
+    def _connect(self):
+        return sqlite3.connect(self.db_path)
+    
     # METHOD: Retrieves all data (Patient Information, Examinations, Patient Notes and Radiomics Data) associated with given PatientID 
     def getAllData(self,PatientID):
     
@@ -122,27 +125,28 @@ class DBHandler:
         # Return the retrieved radiomics data (ExaminationID, SequenceType, CategoryName, FeatureName and FeatureValue)
         return radiomics
 
-    def add_note(self, content: str):
+    def add_note(self, patient_id: int, content: str):
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
-
         with self._connect() as conn:
             conn.execute(
                 """
-                INSERT INTO PatientNote (Content, CreatedAt)
-                VALUES (?, ?)
+                INSERT INTO PatientNote (PatientID, Note, CreatedAt)
+                VALUES (?, ?, ?)
                 """,
-                (content, timestamp)
+                (patient_id, content, timestamp)
             )
             conn.commit()
 
-    def get_all_notes(self):
+    def get_all_notes(self, patient_id: int):
         with self._connect() as conn:
             cursor = conn.execute(
                 """
-                SELECT PatientNote, Content, CreatedAt
+                SELECT NoteID, Note, CreatedAt
                 FROM PatientNote
-                ORDER BY PatientNote DESC
-                """
+                WHERE PatientID = ?
+                ORDER BY NoteID DESC
+                """,
+                (patient_id,)
             )
             return cursor.fetchall()
 
@@ -152,7 +156,7 @@ class DBHandler:
             conn.execute(
                 """
                 DELETE FROM PatientNote
-                WHERE PatientNote = ?
+                WHERE NoteID = ?
                 """,
                 (note_id,)
             )

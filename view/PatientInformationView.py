@@ -288,3 +288,5 @@ class Note(QFrame):
             self.note_input.setFixedHeight(80)   # Restore the default height
             self.expand_button.setText("⤢")
             self.expand_button.setToolTip("Expand note")
+
+   

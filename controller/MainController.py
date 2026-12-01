@@ -4,6 +4,7 @@ from model.ExploreModel import ExploreModel
 from controller.ExploreController import ExploreController
 from controller.PatientController import PatientController
 from controller.MRIPanelController import SequenceController, MRIPanelController
+from controller.NotesController import NotesController
 
 class MainController(QWidget):
     def __init__(self, view, model):
@@ -54,9 +55,11 @@ class MainController(QWidget):
         )
 # save notecontroller as attribute self-attribut
         self.notes_controller = NotesController(
-            model=self.model,  # Ret til self.model, hvis du har kaldt den det øverst i MainController
+            model=self.model,  #x 
             note_panel=self.view.note_panel,
             previous_notepanel=self.view.previous_notepanel
         )
-       
 
+        self.PatientController.patient_selected.connect(
+            lambda: self.notes_controller.set_patient(self.PatientController.current_patient_id)
+        )

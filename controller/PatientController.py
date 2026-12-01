@@ -42,8 +42,10 @@ class PatientController(QObject):
             self.search_bar.showError("Please enter a valid Patient ID (1-56)")
             return
 
+        self.current_patient_id = PatientID
         # Update patient information
         self.patient_selected.emit()
+        
 
     def updatePatientInformation(self):
 
