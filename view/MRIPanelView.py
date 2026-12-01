@@ -14,6 +14,31 @@ class MRIPanelView(QFrame):
         layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
 
+        # Create widgets used in MRI panel
+        self.mri_sequence = MRISequencePanel()
+        self.probability = ProbabilityPanel()
+        self.stage = StagePanel()
+        self.duration = DurationPanel()
+        self.features_panel = FeatureSelectionPanel()
+
+        self.top_separator = self._create_separator()
+        self.explore_separator = self._create_separator()
+
+        # Add widgets to layout
+        layout.addWidget(self.mri_sequence)
+        layout.addWidget(self.top_separator)
+
+        layout.addWidget(self.probability)
+        layout.addWidget(self.stage)
+
+        layout.addWidget(self.duration)
+        layout.addWidget(self.explore_separator)
+        layout.addWidget(self.features_panel, stretch=1)
+        
+        layout.addStretch()
+        self.setLayout(layout)
+
+    def _create_separator(self):
         # Horizontal separator line between sequence selection and prediction results
         line = QFrame()
         line.setFrameShape(QFrame.Shape.HLine)
@@ -25,37 +50,23 @@ class MRIPanelView(QFrame):
                 border: none;
             }
         """)
-
-        # Create widgets used in MRI panel
-        self.mri_sequence = MRISequencePanel()
-        self.probability = ProbabilityPanel()
-        self.stage = StagePanel()
-        self.duration = DurationPanel()
-
-        # Add widgets to layout
-        layout.addWidget(self.mri_sequence)
-        layout.addWidget(line)
-
-        layout.addWidget(self.probability)
-        layout.addWidget(self.stage)
-
-        layout.addWidget(self.duration)
-        layout.addWidget(line)
-        
-        layout.addStretch()
-        self.setLayout(layout)
+        return line
    
     #Shows ProbabilityPanel and StagePanel when user is on Overview page
     def showOverviewPanels(self):
         self.probability.show()
         self.stage.show()
         self.duration.hide()
+        self.explore_separator.hide()
+        self.features_panel.hide()
     
     #Hides ProbabilityPanel and StagePanel when user is on Explore page
     def hideOverviewPanels(self):
         self.probability.hide()
         self.stage.hide()
         self.duration.show()
+        self.explore_separator.show()
+        self.features_panel.show()
 
 
 
@@ -430,6 +441,8 @@ class StageExplanation(QDialog):
 # ----------------------------------duration-------------------------------------------
 # Displays Duration panel
 class DurationPanel(QFrame):
+    dates_changed = pyqtSignal(list) # Sends the checked dates through to ExploreController everytime
+        # a date is un/checked  
     def __init__(self):
         super().__init__()
 
@@ -486,13 +499,85 @@ class DurationPanel(QFrame):
 
     # Save the selected examination_ids
     def getSelectedExaminations(self):
-        selected = [
-            examination_id
-            for examination_id, checkbox
-            in self.examination_checkboxes.items()
-            if checkbox.isChecked()
-        ]
+        selected = []
+        selected_dates = []
+
+        for examination_id, checkbox in self.examination_checkboxes.items():
+            if checkbox.isChecked():
+                selected.append(examination_id)
+                selected_dates.append(checkbox.text().replace("&", "").strip())
+        
         print("Selected examinations:", selected)
+        self.dates_changed.emit(selected_dates)
         return selected
 
+
+# -------------------------------------Features/checkboxes-----------------------------------------
+class FeatureSelectionPanel(QFrame):
+    def __init__(self):
+        super().__init__()
+
+        main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(8, 8, 8, 8)
+        main_layout.setSpacing(6)
+
+        title = QLabel("FEATURES")
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        main_layout.addWidget(title)
+
+        # Scroll area so all groups and features can be seen
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+
+        self.container = QWidget()
+        self.checkbox_layout = QVBoxLayout(self.container)
+        self.checkbox_layout.setContentsMargins(4, 4, 4, 4)
+        self.checkbox_layout.setSpacing(4)
+        self.checkbox_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
+
+        scroll.setWidget(self.container)
+        main_layout.addWidget(scroll)
+
+        self.group_checkboxes: dict[str, QCheckBox] = {}
+        self.feature_checkboxes: dict[str, QCheckBox] = {}
+
+    def set_feature_groups(self, feature_groups: dict[str, list[str]]):
+        # Clear old checkboxes
+        while self.checkbox_layout.count():
+            item = self.checkbox_layout.takeAt(0)
+            if item.widget() is not None:
+                item.widget().deleteLater()
+            elif item.layout() is not None:
+                self._clear_layout(item.layout())
+
+        self.group_checkboxes.clear()
+        self.feature_checkboxes.clear()
+
+        for group_name, features in feature_groups.items():
+            # Group checkbox with bold text
+            group_cb = QCheckBox(group_name)
+            group_cb.setStyleSheet("font-weight: bold;")
+            self.checkbox_layout.addWidget(group_cb)
+            self.group_checkboxes[group_name] = group_cb
+
+            # Indented layout for features
+            features_layout = QVBoxLayout()
+            features_layout.setContentsMargins(20, 0, 0, 8)
+            features_layout.setSpacing(3)
+
+            for feature_name in features:
+                feature_cb = QCheckBox(feature_name)
+                features_layout.addWidget(feature_cb)
+                self.feature_checkboxes[feature_name] = feature_cb
+
+            self.checkbox_layout.addLayout(features_layout)
+
+    def _clear_layout(self, layout):
+        while layout.count():
+            item = layout.takeAt(0)
+            if item.widget() is not None:
+                item.widget().deleteLater()
+            elif item.layout() is not None:
+                self._clear_layout(item.layout())
 

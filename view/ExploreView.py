@@ -18,6 +18,7 @@ class ExploreView(QWidget):
         header_row.addSpacing(28)
         header_row.addStretch()
 
+        # Range label over graph
         self.date_range_label = QLabel("<b>CHANGES</b>")
         self.date_range_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.date_range_label.setStyleSheet("font-size: 16px; color: black;")

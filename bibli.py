@@ -25,6 +25,7 @@ from PyQt6.QtWidgets import (
     QHeaderView,
     QTableWidget,
     QTableWidgetItem,
+    QScrollArea,
 
 )
 
@@ -38,3 +39,5 @@ from matplotlib.figure import Figure
 from datetime import datetime
 import sqlite3
 import math
+import random
+import re

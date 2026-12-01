@@ -119,3 +119,22 @@ class DBHandler:
                 
         # Return the retrieved radiomics data (ExaminationID, SequenceType, CategoryName, FeatureName and FeatureValue)
         return radiomics
+
+    # METHOD: Retrieves all feature categories and their feature names
+    def getFeatureGroups(self):
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT CategoryName, FeatureName
+            FROM RadiomicFeature
+            ORDER BY CategoryName, FeatureName
+        """)
+        rows = cursor.fetchall()
+        conn.close()
+
+        groups = {}
+        for row in rows:
+            groups.setdefault(row["CategoryName"], []).append(row["FeatureName"])
+        return groups

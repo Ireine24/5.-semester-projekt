@@ -21,15 +21,6 @@ class MainController(QWidget):
         # Initializse MRIPanel Controllers
         self.SequenceController = SequenceController(self.view.mri_panel, self.model)
         self.MRIPanelController = MRIPanelController(self.view, self.model)
-        # Update MRI panel when a patient is selected
-        self.PatientController.patient_selected.connect(
-            self.MRIPanelController.loadExaminations
-        )
-
-        # Update probability when a patient is selected
-        self.PatientController.patient_selected.connect(
-            lambda: self.SequenceController.updateProbability("SSFSE")
-        )
 
         # create model and controller and pass to the controller so it can control them
         self.explorer_model = ExploreModel(db_handler=self.model)
@@ -39,18 +30,25 @@ class MainController(QWidget):
             right_panel=self.view.mri_panel,
         )
 
-        # Here is the features should be implemented, when they are done, or just delete
-        test_features = [
-            "Sum Entropy",
-            "Dependence Entropy",
-            "Difference Entropy",
-            "Joint Entropy",
-        ]
-        dates = self.explorer_model.get_available_dates()
-        self.view.explore_page.update_date_range(dates)
-        self.view.explore_page.update_graph(
-            dates, self.explorer_model.get_plot_series(test_features, dates)
+        # Update explore when a patient is chosen
+        self.PatientController.patient_selected.connect(
+            self.explorer_controller.load_from_db_handler
         )
-        self.view.explore_page.update_table(
-            dates, test_features, self.explorer_model.get_table_rows(test_features, dates)
-)
+
+        # Update MRI panel when a patient is selected
+        self.PatientController.patient_selected.connect(
+            self.MRIPanelController.loadExaminations
+        )
+
+        # Update probability when a patient is selected
+        self.PatientController.patient_selected.connect(
+            lambda: self.SequenceController.updateProbability("SSFSE")
+        )  
+
+        # Update explore when switching between SSFSE and FIESTA
+        self.view.mri_panel.mri_sequence.sequence_selected.connect(
+            self.explorer_controller.load_from_db_handler
+        )
+
+    
+
