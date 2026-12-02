@@ -175,16 +175,13 @@ class DBHandler:
             return cursor.fetchall()
 
 
-    def delete_note(self, note_id: int):
+    def delete_note(self, note_id: int, signature: str = "") -> bool:
+        if not signature or not signature.strip():
+            return False
         with self._connect() as conn:
-            conn.execute(
-                """
-                DELETE FROM PatientNote
-                WHERE NoteID = ?
-                """,
-                (note_id,)
-            )
+            conn.execute("DELETE FROM PatientNote WHERE NoteID = ?", (note_id,))
             conn.commit()
+        return True
 
     def update_note(self, note_id: int, content: str):
         with self._connect() as conn:

@@ -102,6 +102,13 @@ class NotesController:
 
         note_id = self.previous_notepanel.get_selected_note_id()
         if note_id is None:
+            return None
+
+        if self.model.delete_note(note_id, signature):
+            self.load_notes()
+
+        note_id = self.previous_notepanel.get_selected_note_id()
+        if note_id is None:
                      return
      
         self.model.delete_note(note_id)

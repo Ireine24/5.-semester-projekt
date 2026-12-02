@@ -110,24 +110,28 @@ class PreviousNote(QFrame):
                         border-bottom: 1px solid #cccccc;
                     """)    
             
+            self.setFixedWidth(260)
+            self.setLayout(layout)
+
+            self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
             layout.addWidget(self.title)
             layout.addSpacing(1)
-            layout.addStretch()   # pushes widgets down
-            self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            self.setLayout(layout)
-            self.setFixedWidth(250)
-            layout.addStretch() 
 
             self.notes_list = QListWidget()
-            self.notes_list.setFixedWidth(220) 
             self.notes_list.setWordWrap(True)
+            self.notes_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            self.notes_list.setTextElideMode(Qt.TextElideMode.ElideNone)
+            self.notes_list.setResizeMode(QListWidget.ResizeMode.Adjust)
+            self.notes_list.setStyleSheet("""
+                QListWidget {
+                    border: none;
+                    padding: 0px;
+                }
+                QListWidget::item {
+                    padding: 2px 0px;
+                }
+            """)
             layout.addWidget(self.notes_list, 1)
-
-
-            self.notes_list.setWordWrap(True)  # Wrap long text onto multiple lines instead of keep going horizontally
-            self.notes_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)  # Disable horizontal scrolling 
-            self.notes_list.setTextElideMode(Qt.TextElideMode.ElideNone)  # Prevent Qt from truncating text with "..."
-            self.notes_list.setResizeMode(QListWidget.ResizeMode.Adjust)  # rsize item heights in Previous notes list
 
     def set_notes(self, notes: list):
         self.title.setText(f"Previous notes ({len(notes)})")
@@ -273,7 +277,7 @@ class Note(QFrame):
 
         self.setLayout(main_layout)
 
-
+        
     def get_note_text(self) -> str:
         return self.note_input.toPlainText().strip() # Return the entered note text without whitespace
 
@@ -300,4 +304,4 @@ class Note(QFrame):
     def get_signature(self) -> str:
         return self.signature.toPlainText().strip()
 
-   
+   # Erstat evt. delete_button med det præcise navn på din knap i previous_notepanel
