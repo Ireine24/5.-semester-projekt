@@ -35,12 +35,16 @@ class OverviewController:
     def refresh(self):
         # Retrieves all available data from the database handler.
         all_data = getattr(self.db_handler, "allData", None)
+        only_one_examination = (
+            all_data is not None
+            and len(all_data.get("Examinations", [])) == 1
+        )
 
         # Builds the timeline data for the currently selected MRI sequence.
         timeline = self.model.build_timeline(all_data, self.selected_sequence)
 
         # Passes the processed timeline data to the Overview View.
-        self.view.update_timeline(timeline)
+        self.view.update_timeline(timeline, only_one_examination)
 
     # Handles changes to the selected MRI sequence.
     def _on_sequence_selected(self, sequence):

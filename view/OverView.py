@@ -83,12 +83,17 @@ class OverView(QWidget):
         # Add the dashboard layout to the main layout.
         layout.addLayout(dashboard_layout)
 
-    def update_timeline(self, data):
+    def update_timeline(self, data, only_one_examination=False):
         # Update the category overview with the dates and recent changes.
         self.category_overview.update_changesfromtotitle(data["dates"], data["recent_changes"])
 
         # Update the timeline graph and table with the supplied data.
-        self.timeline_widget.update_data(data["dates"], data["series"], data["rows"])
+        self.timeline_widget.update_data(
+            data["dates"],
+            data["series"],
+            data["rows"],
+            only_one_examination,
+        )
 
     def _set_timeline_maximized(self, maximized):
         # Hide the category overview and separator when the timeline
@@ -184,7 +189,7 @@ class CategoryButtonOverview(QFrame):
             # Display a message if no change data is available.
             # Otherwise, format the percentage to one decimal place.
             value = (
-                "No change data"
+                "-"
                 if change is None
                 else f"{change:+.1f}%"
             )
@@ -339,9 +344,9 @@ class CategoryTimelineWidget(QFrame):
         # Initialize the maximized state.
         self._maximized = False
 
-    def update_data(self, dates, series, rows):
+    def update_data(self, dates, series, rows, only_one_examination=False):
         # Update the graph representation with the supplied data.
-        self.chart.plot_features(dates, series)
+        self.chart.plot_features(dates, series, only_one_examination)
 
         # Update the table representation with the supplied data.
         self.table.populate(rows)
@@ -370,7 +375,7 @@ class CategoryTimelineGraph(QWidget):
         # Add the canvas to the layout.
         layout.addWidget(self.canvas)
 
-    def plot_features(self, dates: list[str], series: dict[str, dict]):
+    def plot_features(self, dates: list[str], series: dict[str, dict], only_one_examination: bool = False,):
         # Clear the previous graph before drawing a new one.
         self.figure.clear()
 
@@ -411,8 +416,12 @@ class CategoryTimelineGraph(QWidget):
             for data in series.values()
         )
 
+        # Display a message when the patient has only one examination.
+        if only_one_examination:
+            ax.text(0.5, 0.5, "Only 1 examination available", transform=ax.transAxes, ha="center", va="center", color="#777777", fontsize=11,)
+
         # Display a message when no dates have been selected.
-        if not dates:
+        elif not dates:
             ax.text(0.5, 0.5, "No available data", transform=ax.transAxes, ha="center", va="center", color="#777777", fontsize=11, )
 
         elif not has_plottable_data:

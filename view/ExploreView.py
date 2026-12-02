@@ -126,8 +126,13 @@ class ExploreView(QWidget):
             )
 
     # Methods updates graph and table when new dates are selected
-    def update_graph(self, dates: list[str], series: dict[str, dict]):
-        self.graph_widget.plot_features(dates, series)
+    def update_graph(
+        self,
+        dates: list[str],
+        series: dict[str, dict],
+        only_one_examination: bool = False,
+    ):
+        self.graph_widget.plot_features(dates, series, only_one_examination)
 
     def update_table(self, dates: list[str], features: list[str], rows: list[list[str]]):
         self.table_widget.populate(dates, features, rows)
@@ -146,7 +151,12 @@ class RadiomicsGraphWidget(QWidget):
         layout.addWidget(self.canvas)
 
     # Draws the graph
-    def plot_features(self, dates: list[str], series: dict[str, dict]):
+    def plot_features(
+        self,
+        dates: list[str],
+        series: dict[str, dict],
+        only_one_examination: bool = False,
+    ):
         # Clear the old plot if a plot is there
         self.figure.clear()
         ax = self.figure.add_subplot(111)
@@ -173,7 +183,18 @@ class RadiomicsGraphWidget(QWidget):
 
         all_values: list[float] = []
 
-        if not dates:
+        if only_one_examination:
+            ax.text(
+                0.5,
+                0.5,
+                "Only 1 examination available",
+                transform=ax.transAxes,
+                ha="center",
+                va="center",
+                color="#777777",
+                fontsize=11,
+            )
+        elif not dates:
             ax.text(
                 0.5,
                 0.5,
