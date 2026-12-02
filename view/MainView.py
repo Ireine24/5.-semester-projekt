@@ -2,7 +2,7 @@ from bibli import *
 
 from view.PatientInformationView import PatientInformationView, PreviousNote, Note
 from view.SearchBarView import SearchBarView
-from view.OverView import OverView, CategoryOverview, TimelineGraph
+from view.OverView import OverView, CategoryButtonOverview, CategoryTimelineWidget
 from view.MRIPanelView import SettingsPanelView, MRISequencePanel, ProbabilityPanel, ProbabilityExplanation, StagePanel, StageExplanation, DurationPanel
 from view.ExploreView import ExploreView
 
@@ -79,7 +79,9 @@ class MainView(QMainWindow):
         middle_layout = QVBoxLayout()
         header_layout = QHBoxLayout()
         middle_layout.setContentsMargins(0, 0, 0, 0)
-
+        middle_layout.setSpacing(0)
+        header_layout.setSpacing(0)
+        
         #titel in middle section
         title = QLabel("Radiomics")
         title.setStyleSheet("""
@@ -108,13 +110,15 @@ class MainView(QMainWindow):
 
         #buttons format and make buttons turn buttons blue if true(clicked) and change back to white if false (not clicked)
         for btn in [self.overview_btn, self.explore_btn]:
-            btn.setCheckable(True) #makes the buttons remember if its clicked/checked or not. 
-            btn.setFixedWidth(200) #same size boxes
-            btn.setStyleSheet(""" 
+            btn.setCheckable(True)
+            btn.setFixedWidth(200)
+            btn.setFixedHeight(38)
+
+            btn.setStyleSheet("""
                 QPushButton {
-                    background-color: #1d1a7a;  
+                    background-color: #1d1a7a;
                     color: white;
-                    border: 1px solid gray;
+                    border: none;
                     padding: 10px 30px;
                     font-size: 18px;
                     font-weight: bold;
@@ -123,45 +127,40 @@ class MainView(QMainWindow):
                 QPushButton:checked {
                     background-color: white;
                     color: black;
+                    border-top: 2px solid #1d1a7a;
+                    border-left: 2px solid #1d1a7a;
+                    border-right: 2px solid #1d1a7a;
+                    border-bottom: none;
                 }
             """)
+
             self.nav_group.addButton(btn)
 
-        # first page always overview
-            self.overview_btn.setChecked(True) 
+        # Sets Overview as the initially selected tab
+        self.overview_btn.setChecked(True) 
 
 # titles on same line
         header_layout.addWidget(title)
         header_layout.addSpacing(20)  # space between radiomis title and buttons
         header_layout.addWidget(self.overview_btn)
+        header_layout.addSpacing(6)
         header_layout.addWidget(self.explore_btn)
         header_layout.addStretch()    # makes everything go left
 
-# line under header
-        line = QFrame()
-        line.setFrameShape(QFrame.Shape.HLine)
-
-# goes under the header(RADIOMICS LABEL, AND OVERVIEW/EXPLORE labels) in the middle layout section
-        self.date_label = QLabel(
-            "CHANGES FROM 01/06/2026 to 11/10/2026"
-        )
-
-        self.date_label.setAlignment(
-        Qt.AlignmentFlag.AlignCenter
-        )
-        self.date_label.setStyleSheet("""
-            color: black;
-            font-size: 16px;
-            font-weight: bold;
-        
-        """)
-        middle_layout = QVBoxLayout()
-          
+        # Creates the horizontal divider underneath the navigation tabs
+        self.header_divider = QFrame()
+        self.header_divider.setFixedHeight(2)
+        self.header_divider.setStyleSheet("background-color: #1d1a7a; border: none;")
+        # Creates a white segment that covers the divider underneath the selected tab
+        self.active_tab_gap = QFrame(self.header_divider)
+        self.active_tab_gap.setFixedHeight(2)
+        self.active_tab_gap.setStyleSheet("background-color: white; border: none;")
+        # Updates the divider whenever the selected tab changes
+        self.overview_btn.toggled.connect(self._update_tab_divider)
+        self.explore_btn.toggled.connect(self._update_tab_divider)
           
         middle_layout.addLayout(header_layout)
-        middle_layout.addWidget(line)
-        middle_layout.addSpacing(45)
-        middle_layout.addWidget(self.date_label)
+        middle_layout.addWidget(self.header_divider)
         middle_layout.addWidget(self.stacked_widget)
 
 # makes the app go to the selected page overview og explore
@@ -185,7 +184,7 @@ class MainView(QMainWindow):
 # adds all left, middle and right section under searchbar
         main_window_layout.addLayout(main_layout)
         main_window_layout.setContentsMargins(0, 0, 0, 0)
-        main_window_layout.setSpacing(0)
+        main_window_layout.setSpacing(4)
 
 # putts all layout on central widget
         central_widget.setLayout(main_window_layout)
@@ -198,11 +197,31 @@ class MainView(QMainWindow):
         main_layout.addLayout(middle_layout, 68)
         main_layout.addWidget(separator2)
         main_layout.addLayout(right_layout, 20)
+        QTimer.singleShot(0, self._update_tab_divider)
 
     def _show_overview(self):
-        self.date_label.setVisible(True)
         self.stacked_widget.setCurrentWidget(self.overview_page)
 
     def _show_explore(self):
-        self.date_label.setVisible(False)
         self.stacked_widget.setCurrentWidget(self.explore_page) 
+
+    def _update_tab_divider(self):
+        # Finds the currently selected navigation button
+        active_button = (
+            self.explore_btn if self.explore_btn.isChecked()
+            else self.overview_btn
+        )
+
+        # Finds the button's horizontal position relative to the divider
+        position = self.header_divider.mapFromGlobal(active_button.mapToGlobal(QPoint(0, 0)))
+        # Positions the white segment underneath the selected button
+        self.active_tab_gap.setGeometry(position.x(), 0, active_button.width(), 2)
+        # Makes sure the white segment appears above the blue divider
+        self.active_tab_gap.raise_()
+        
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+
+        # Updates the divider position after the window has been resized
+        if hasattr(self, "active_tab_gap"):
+            QTimer.singleShot(0, self._update_tab_divider)

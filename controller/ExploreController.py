@@ -219,6 +219,25 @@ class ExploreController:
         self.set_excluded_dates(excluded_dates or [], refresh=False)
         self.refresh_view()
 
+    def select_group(self, group_name: str):
+        if group_name not in self.group_checkboxes:
+            raise ValueError(f"Unknown feature group: {group_name}")
+
+        self._syncing_checkboxes = True
+        try:
+            for current_group, group_checkbox in self.group_checkboxes.items():
+                is_selected = current_group == group_name
+                group_checkbox.setChecked(is_selected)
+
+                for feature_name in self.model.get_features_for_group(current_group):
+                    feature_checkbox = self.feature_checkboxes.get(feature_name)
+                    if feature_checkbox is not None:
+                        feature_checkbox.setChecked(is_selected)
+        finally:
+            self._syncing_checkboxes = False
+
+        self.refresh_view()
+
     # Synchronises all feature-checkboxes, when a groupcheckbox is checked or unchecked
     def _on_group_toggled(self, group_name: str, is_checked: bool):
         if self._syncing_checkboxes:
