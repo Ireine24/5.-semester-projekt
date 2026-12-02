@@ -5,10 +5,7 @@ class ExploreView(QWidget):
     def __init__(self):
         super().__init__()
         self._expanded_section: str | None = None
-        self._setup_ui()
 
-    # Main function for setting up the ui for the explore page
-    def _setup_ui(self):
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(15, 5, 15, 10)
         main_layout.setSpacing(10)

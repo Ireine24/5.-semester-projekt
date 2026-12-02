@@ -1,5 +1,4 @@
 from bibli import *
-from PyQt6.QtWidgets import QMessageBox
 
 
 class SearchBarView(QFrame):

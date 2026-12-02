@@ -1,13 +1,9 @@
 from bibli import *
 
-from view.PatientInformationView import PatientInformationView
-from view.PatientInformationView import PreviousNote
-from view.PatientInformationView import Note
+from view.PatientInformationView import PatientInformationView, PreviousNote, Note
 from view.SearchBarView import SearchBarView
-from view.OverView import OverView
-from view.OverView import CategoryOverview
-from view.OverView import TimelineGraph
-from view.MRIPanelView import MRIPanelView, MRISequencePanel, ProbabilityPanel, ProbabilityExplanation, StagePanel, StageExplanation, DurationPanel
+from view.OverView import OverView, CategoryOverview, TimelineGraph
+from view.MRIPanelView import SettingsPanelView, MRISequencePanel, ProbabilityPanel, ProbabilityExplanation, StagePanel, StageExplanation, DurationPanel
 from view.ExploreView import ExploreView
 
 
@@ -181,7 +177,7 @@ class MainView(QMainWindow):
 # right side section
         right_layout = QVBoxLayout()
         right_layout.setContentsMargins(0, 0, 0, 0)
-        self.mri_panel = MRIPanelView()
+        self.mri_panel = SettingsPanelView()
 
         right_layout.addWidget(self.mri_panel)
 

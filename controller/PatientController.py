@@ -1,6 +1,5 @@
 from bibli import *
 from model.DataProcessingModel import DataProcessing
-from PyQt6.QtCore import pyqtSignal, QObject
 
 class PatientController(QObject):
     patient_selected = pyqtSignal()

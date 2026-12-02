@@ -1,5 +1,4 @@
 from bibli import *
-from datetime import date
 
 class DataProcessing():
     def __init__(self):
