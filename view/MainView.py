@@ -12,7 +12,7 @@ class MainView(QMainWindow):
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle("gruppe 5404 app")
+        self.setWindowTitle("Group 5404 PoC app")
 
         self.setStyleSheet("""
             QMainWindow {
@@ -37,9 +37,11 @@ class MainView(QMainWindow):
         
         # makes the lines, between sections, wich will be included later
         separator1 = QFrame()
-        separator1.setFrameShape(QFrame.Shape.VLine)
+        separator1.setFixedWidth(1)
+        separator1.setStyleSheet("background-color: gray; border: none;")
         separator2 = QFrame()
-        separator2.setFrameShape(QFrame.Shape.VLine)
+        separator2.setFixedWidth(1)
+        separator2.setStyleSheet("background-color: gray; border: none;")
 
 
 # --------------------------------------------------------------------------
@@ -55,11 +57,6 @@ class MainView(QMainWindow):
         main_window_layout.addLayout(upper_layout)
 
 # --------------------------------------------------------------------------
-# All code/sections with
-# --------------------------------------------------------------------------
-
-
-# --------------------------------------------------------------------------
 # left side section
         left_layout = QVBoxLayout()
         left_layout.setContentsMargins(0, 0, 0, 0)
@@ -68,9 +65,17 @@ class MainView(QMainWindow):
         self.patient_panel = PatientInformationView()
         self.previous_notepanel = PreviousNote()
         self.note_panel = Note()
+        
+        #Fix formatting of Patient information, Previous notes and Note panels
+        self.patient_panel.setStyleSheet("border: none;")
+        self.patient_panel.setContentsMargins(0, 0, 0, 0)
+        self.previous_notepanel.setStyleSheet("border: none;")
+        self.previous_notepanel.setContentsMargins(0, 0, 0, 0)
+        self.note_panel.setStyleSheet("border: none;")
+        self.note_panel.setContentsMargins(0, 0, 0, 0)
 
         left_layout.addWidget(self.patient_panel, 0)       # fixed placing top
-        left_layout.addWidget(self.previous_notepanel, 1)  # 1 filles space between patient panel and notepanel
+        left_layout.addWidget(self.previous_notepanel, 0)  # 1 filles space between patient panel and notepanel
         left_layout.addWidget(self.note_panel, 0)          # fixed placing buttom
 
 # --------------------------------------------------------------------------
@@ -78,7 +83,7 @@ class MainView(QMainWindow):
         # middle section
         middle_layout = QVBoxLayout()
         header_layout = QHBoxLayout()
-        middle_layout.setContentsMargins(0, 0, 0, 0)
+        middle_layout.setContentsMargins(0, 6, 0, 0)
         middle_layout.setSpacing(0)
         header_layout.setSpacing(0)
         
@@ -127,9 +132,9 @@ class MainView(QMainWindow):
                 QPushButton:checked {
                     background-color: white;
                     color: black;
-                    border-top: 2px solid #1d1a7a;
-                    border-left: 2px solid #1d1a7a;
-                    border-right: 2px solid #1d1a7a;
+                    border-top: 1px solid #1d1a7a;
+                    border-left: 1px solid #1d1a7a;
+                    border-right: 1px solid #1d1a7a;
                     border-bottom: none;
                 }
             """)
@@ -140,6 +145,7 @@ class MainView(QMainWindow):
         self.overview_btn.setChecked(True) 
 
 # titles on same line
+        header_layout.addSpacing(10)
         header_layout.addWidget(title)
         header_layout.addSpacing(20)  # space between radiomis title and buttons
         header_layout.addWidget(self.overview_btn)
@@ -149,11 +155,11 @@ class MainView(QMainWindow):
 
         # Creates the horizontal divider underneath the navigation tabs
         self.header_divider = QFrame()
-        self.header_divider.setFixedHeight(2)
+        self.header_divider.setFixedHeight(1)
         self.header_divider.setStyleSheet("background-color: #1d1a7a; border: none;")
         # Creates a white segment that covers the divider underneath the selected tab
         self.active_tab_gap = QFrame(self.header_divider)
-        self.active_tab_gap.setFixedHeight(2)
+        self.active_tab_gap.setFixedHeight(1)
         self.active_tab_gap.setStyleSheet("background-color: white; border: none;")
         # Updates the divider whenever the selected tab changes
         self.overview_btn.toggled.connect(self._update_tab_divider)
@@ -184,7 +190,7 @@ class MainView(QMainWindow):
 # adds all left, middle and right section under searchbar
         main_window_layout.addLayout(main_layout)
         main_window_layout.setContentsMargins(0, 0, 0, 0)
-        main_window_layout.setSpacing(4)
+        main_window_layout.setSpacing(0)
 
 # putts all layout on central widget
         central_widget.setLayout(main_window_layout)
