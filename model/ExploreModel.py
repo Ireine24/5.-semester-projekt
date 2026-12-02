@@ -195,6 +195,7 @@ class ExploreModel:
             return f"[{int(value)}]"
         return f"[{value:g}]"
 
+
     # Formats the given change into a % for the table
     @staticmethod
     def _format_pct_delta(pct: float) -> str:
