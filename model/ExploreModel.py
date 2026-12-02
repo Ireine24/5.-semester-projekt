@@ -40,6 +40,7 @@ class ExploreModel:
             self.feature_groups = {
                 group: [self.clean_feature_name(f) for f in features]
                 for group, features in raw_groups.items()
+                if group.casefold() != "pred_model"
             }
         self.examinations: dict[str, dict[str, float]] = {}
 
