@@ -74,7 +74,7 @@ class ExploreView(QWidget):
         btn = QPushButton("⤢")
         btn.setFixedSize(28, 28)
         btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        btn.setToolTip("Udvid / gendan visning")
+        btn.setToolTip("Expand / Restore view")
         btn.setStyleSheet("""
             QPushButton {
                 background-color: white;
@@ -117,7 +117,7 @@ class ExploreView(QWidget):
     # Updates the text at the top to reflect the newest selected dates
     def update_date_range(self, dates: list[str]):
         if not dates:
-            self.date_range_label.setText("<b>CHANGES</b> (ingen datoer valgt)")
+            self.date_range_label.setText("<b>CHANGES</b> (no dates selected)")
         elif len(dates) == 1:
             self.date_range_label.setText(f"<b>BASELINE</b> {dates[0]}")
         else:
@@ -198,7 +198,7 @@ class RadiomicsGraphWidget(QWidget):
             ax.text(
                 0.5,
                 0.5,
-                "Ingen undersøgelser i det valgte datointerval",
+                "No examinations in the choosen time interval",
                 transform=ax.transAxes,
                 ha="center",
                 va="center",
@@ -209,7 +209,7 @@ class RadiomicsGraphWidget(QWidget):
             ax.text(
                 0.5,
                 0.5,
-                "Vælg en eller flere features i panelet til højre",
+                "Select one or more features in the panel on the right",
                 transform=ax.transAxes,
                 ha="center",
                 va="center",
