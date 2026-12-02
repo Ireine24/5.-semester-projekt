@@ -5,6 +5,7 @@ from controller.ExploreController import ExploreController
 from controller.PatientController import PatientController
 from controller.MRIPanelController import SequenceController, MRIPanelController
 from controller.NotesController import NotesController
+from controller.OverviewController import OverviewController
 
 class MainController(QWidget):
     def __init__(self, view, model):
@@ -20,6 +21,14 @@ class MainController(QWidget):
         # Initializse MRIPanel Controllers
         self.SequenceController = SequenceController(self.view.mri_panel, self.model)
         self.MRIPanelController = MRIPanelController(self.view, self.model)
+        
+        # Initialize the OverviewController and connect it to the Overview View.
+        self.overview_controller = OverviewController(
+            overview_view=self.view.overview_page,
+            db_handler=self.model,
+            patient_controller=self.PatientController,
+            mri_panel=self.view.mri_panel,
+        )
 
         # create model and controller and pass to the controller so it can control them
         self.explorer_model = ExploreModel(db_handler=self.model)
@@ -48,6 +57,9 @@ class MainController(QWidget):
         self.view.mri_panel.mri_sequence.sequence_selected.connect(
             self.explorer_controller.load_from_db_handler
         )
+        self.view.overview_page.category_selected.connect(
+            self._on_overview_category_selected
+        )
 
 # save notecontroller as attribute self-attribut
         self.notes_controller = NotesController(
@@ -60,3 +72,7 @@ class MainController(QWidget):
         self.PatientController.patient_selected.connect(
             lambda: self.notes_controller.set_patient(self.PatientController.current_patient_id)
         )
+
+    def _on_overview_category_selected(self, category: str):
+        self.explorer_controller.select_group(category)
+        self.view.explore_btn.click()
