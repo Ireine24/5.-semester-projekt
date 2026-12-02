@@ -229,13 +229,13 @@ class CategoryTimelineWidget(QFrame):
             button.setStyleSheet("""
                 QPushButton {
                     padding: 5px 12px;
-                    border: 1px solid #1d1a7a;
                     background-color: #1d1a7a;
                     color: white;
+                    border: 1px solid gray;
                 }
                 QPushButton:checked {
                     background-color: white;
-                    color: #1d1a7a;
+                    color: black;
                 }
             """)
 
@@ -279,8 +279,8 @@ class CategoryTimelineWidget(QFrame):
         button.setStyleSheet("""
             QPushButton {
                 background-color: white;
-                color: #1d1a7a;
-                border: 2px solid #1d1a7a;
+                color: black;
+                border: 1px solid gray;
                 font-size: 16px;
                 font-weight: bold;
             }

@@ -123,7 +123,7 @@ class MainView(QMainWindow):
                 QPushButton {
                     background-color: #1d1a7a;
                     color: white;
-                    border: none;
+                    border: 1px solid gray;
                     padding: 10px 30px;
                     font-size: 18px;
                     font-weight: bold;
@@ -132,9 +132,9 @@ class MainView(QMainWindow):
                 QPushButton:checked {
                     background-color: white;
                     color: black;
-                    border-top: 1px solid #1d1a7a;
-                    border-left: 1px solid #1d1a7a;
-                    border-right: 1px solid #1d1a7a;
+                    border-top: 1px solid gray;
+                    border-left: 1px solid gray;
+                    border-right: 1px solid gray;
                     border-bottom: none;
                 }
             """)
@@ -156,7 +156,7 @@ class MainView(QMainWindow):
         # Creates the horizontal divider underneath the navigation tabs
         self.header_divider = QFrame()
         self.header_divider.setFixedHeight(1)
-        self.header_divider.setStyleSheet("background-color: #1d1a7a; border: none;")
+        self.header_divider.setStyleSheet("background-color: gray; border: none;")
         # Creates a white segment that covers the divider underneath the selected tab
         self.active_tab_gap = QFrame(self.header_divider)
         self.active_tab_gap.setFixedHeight(1)

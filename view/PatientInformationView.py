@@ -190,15 +190,17 @@ class Note(QFrame):
         self.is_expanded = False  # Track whether the note input field is currently expanded
 
         self.expand_button = QPushButton("⤢")
-        self.expand_button.setFixedSize(26, 26)
+        self.expand_button.setFixedSize(28, 28)
         self.expand_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.expand_button.setToolTip("Expand note")
         self.expand_button.setStyleSheet("""
             QPushButton {
                 background-color: white;
-                border: 1.5px solid #1a1a2e;
-                margin: 4px;
-                font-size: 13px;
+                color: black;
+                border: 1px solid gray;
+                margin: 6px;
+                font-size: 12px;
+                font-weight: bold;
                 padding: 0px;
             }
             QPushButton:hover {
