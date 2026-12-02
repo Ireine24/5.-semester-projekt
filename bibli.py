@@ -28,7 +28,7 @@ from PyQt6.QtWidgets import (
     QListWidgetItem # This is an object repræsenting af single element (row) in the QListWidget
 )
 
-from PyQt6.QtCore import Qt, QDate, pyqtSignal, QObject
+from PyQt6.QtCore import Qt, QDate, pyqtSignal, QObject, QPoint, QTimer
 from PyQt6.QtGui import QFont, QColor
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
