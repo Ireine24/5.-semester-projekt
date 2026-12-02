@@ -72,3 +72,15 @@
     def change_sequence(self, sequence):
         self.current_sequence = sequence
         self.overview_bar.set_sequence(sequence)
+
+
+
+
+
+til linjer
+         line = QFrame()
+        line.setFrameShape(QFrame.Shape.HLine)
+        line.setFixedHeight(1)
+        line.setStyleSheet("background-color: #000000;")
+
+        layout.addWidget(line)

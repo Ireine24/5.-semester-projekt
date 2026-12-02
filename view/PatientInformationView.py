@@ -19,10 +19,7 @@ class PatientInformationView(QWidget):
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         # Horizontal line
-        line = QFrame()
-        line.setFrameShape(QFrame.Shape.HLine)
-        line.setFixedHeight(1)
-        line.setStyleSheet("background-color: #D5D5D5;")
+       
 
         # Patient information labels that cannot be changed
         id_label = QLabel("ID:")
@@ -74,7 +71,6 @@ class PatientInformationView(QWidget):
 
         # Main layout     
         layout.addWidget(title)
-        layout.addWidget(line)
         layout.addLayout(information_layout)
         layout.setAlignment(information_layout, Qt.AlignmentFlag.AlignHCenter)
         self.setLayout(layout)
@@ -104,10 +100,10 @@ class PreviousNote(QFrame):
             self.title.setStyleSheet("""
                         font-size: 14px;
                         font-weight: bold;
-                        color: #333333;
+                        color: #000000;
                         text-align: center;
-                        padding-bottom: 4px;
-                        border-bottom: 1px solid #cccccc;
+                        padding-top: 4px;
+                        border-top: 1px solid #cccccc;
                     """)    
             
             self.setFixedWidth(260)

@@ -25,7 +25,7 @@ class SearchBarView(QFrame):
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText("Search Patient ID                  🔍")
         self.search_input.setFixedWidth(180)  # searchbar width
-
+        
         # Set layout of the top bar
         layout = QHBoxLayout()
         layout.addWidget(self.search_input) # Adds search_input
