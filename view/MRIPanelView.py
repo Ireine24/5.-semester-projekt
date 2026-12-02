@@ -79,8 +79,14 @@ class MRISequencePanel(QFrame):
         layout = QVBoxLayout()
 
         # Panel title
-        title = QLabel("MRI SEQUENCE")
+        title = QLabel("MRI sequence")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title.setStyleSheet("""
+            font-size: 14px;
+            font-weight: bold;
+            color: #000000;
+            text-align: center;
+        """)
 
         # MRI sequence buttons
         self.ssfse_btn = QPushButton("SSFSE")
@@ -147,8 +153,14 @@ class ProbabilityPanel(QFrame):
         layout = QVBoxLayout()
 
          # Section title
-        title = QLabel("PROBABILITY")
+        title = QLabel("Probability")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title.setStyleSheet("""
+            font-size: 14px;
+            font-weight: bold;
+            color: #000000;
+            text-align: center;
+        """)
 
         #Placeholder prediction value (later this value should be loaded from the model)
         self.probability_box = QLabel("CP\n--%")
@@ -318,9 +330,15 @@ class StagePanel(QFrame):
         layout = QVBoxLayout()
 
         # Section title
-        title = QLabel("STAGE")
+        title = QLabel("Stage")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
+        title.setStyleSheet("""
+            font-size: 14px;
+            font-weight: bold;
+            color: #000000;
+            text-align: center;
+        """)
+        
         # Placeholder stage prediction (later this should be loaded from the model)
         self.stage_box = QLabel("stage --\n")
         self.stage_box.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -460,8 +478,14 @@ class DurationPanel(QFrame):
         layout = QVBoxLayout()
 
          # Section title
-        title = QLabel("DURATION")
+        title = QLabel("Duration")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title.setStyleSheet("""
+            font-size: 14px;
+            font-weight: bold;
+            color: #000000;
+            text-align: center;
+        """)
         layout.addWidget(title)
 
         # Layout for examination checkboxes
@@ -532,8 +556,14 @@ class FeatureSelectionPanel(QFrame):
         main_layout.setContentsMargins(8, 8, 8, 8)
         main_layout.setSpacing(6)
 
-        title = QLabel("FEATURES")
+        title = QLabel("Features")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title.setStyleSheet("""
+            font-size: 14px;
+            font-weight: bold;
+            color: #000000;
+            text-align: center;
+        """)
         main_layout.addWidget(title)
 
         # Scroll area so all groups and features can be seen

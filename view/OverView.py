@@ -110,11 +110,11 @@ class CategoryButtonOverview(QFrame):
 
         # Create the main vertical layout.
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(8, 0, 8, 4)
-        layout.setSpacing(8)
+        layout.setContentsMargins(8, 4, 8, 4)
+        layout.setSpacing(6)
 
         # Create and configure the title.
-        self.title = QLabel("CHANGES")
+        self.title = QLabel("Changes")
         self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.title.setStyleSheet("font-size: 16px; font-weight: bold;")
         layout.addWidget(self.title)
@@ -173,10 +173,10 @@ class CategoryButtonOverview(QFrame):
             # when multiple dates are available.
             start_date = dates[-2] if len(dates) > 1 else dates[0]
 
-            self.title.setText(f"CHANGES from {start_date} to {dates[-1]}")
+            self.title.setText(f"<b>Changes</b> from <b>{start_date}</b> to <b>{dates[-1]}</b>")
         else:
             # Display the default title when no dates are available.
-            self.title.setText("CHANGES")
+            self.title.setText("Changes")
 
         # Update each category button with its percentage change.
         for category, button in self.category_buttons.items():
@@ -211,7 +211,7 @@ class CategoryTimelineWidget(QFrame):
         header.setColumnStretch(0, 1)
         header.setColumnStretch(2, 1)
 
-        self.title = QLabel("TIMELINE OF CATEGORIES")
+        self.title = QLabel("Timeline of categories")
         self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.title.setStyleSheet("font-size: 16px; font-weight: bold;")
 
