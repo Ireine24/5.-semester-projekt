@@ -13,6 +13,7 @@ class ExploreController:
         self.current_patient_id: int | str | None = None
         self.current_sequence_type: str = "SSFSE"
         self.excluded_dates: set[str] = set()
+        self.only_one_examination = False
 
         if right_panel is not None:
             self.connect_right_panel(right_panel)
@@ -29,8 +30,10 @@ class ExploreController:
 
         print("--- Debug Explore ---")
         print("all_data er None?:", all_data is None)
+        self.only_one_examination = False
         if all_data is not None:
             print("Antal Examinations:", len(all_data["Examinations"]))
+            self.only_one_examination = len(all_data["Examinations"]) == 1
             print("Antal Radiomics:", len(all_data["Radiomics"]))
             seqs = {row["SequenceType"]for row in all_data["Radiomics"]}
             print("Sekvenser i DB:", seqs, "| Valgt:", self.model.current_sequence_type)
@@ -197,5 +200,5 @@ class ExploreController:
         table_rows = self.model.get_table_rows(valid_features, filtered_dates)
 
         self.view.update_date_range(filtered_dates)
-        self.view.update_graph(filtered_dates, plot_series)
+        self.view.update_graph(filtered_dates, plot_series, self.only_one_examination)
         self.view.update_table(filtered_dates, valid_features, table_rows)

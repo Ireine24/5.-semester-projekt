@@ -94,6 +94,20 @@ class PreviousNote(QFrame):
             super().__init__()
 
             layout = QVBoxLayout()
+            layout.setContentsMargins(0, 9, 0, 9)
+            layout.setSpacing(0)
+
+            separator = QFrame()
+            separator.setFrameShape(QFrame.Shape.HLine)
+            separator.setFixedHeight(1)
+            separator.setStyleSheet(
+                "background-color: #cccccc; border: none;"
+            )
+            layout.addWidget(separator)
+
+            content = QWidget()
+            content_layout = QVBoxLayout(content)
+            content_layout.setContentsMargins(10, 0, 10, 0)
     
             # title
             self.title = QLabel("Previous notes (0)")
@@ -102,16 +116,12 @@ class PreviousNote(QFrame):
                         font-weight: bold;
                         color: #000000;
                         text-align: center;
-                        padding-top: 4px;
-                        border-top: 1px solid #cccccc;
+                        padding-top: 12px;
                     """)    
             
-            self.setFixedWidth(260)
-            self.setLayout(layout)
-
             self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            layout.addWidget(self.title)
-            layout.addSpacing(1)
+            content_layout.addWidget(self.title)
+            content_layout.addSpacing(1)
 
             self.notes_list = QListWidget()
             self.notes_list.setWordWrap(True)
@@ -124,16 +134,18 @@ class PreviousNote(QFrame):
                     padding: 0px;
                 }
                 QListWidget::item {
-                    padding: 2px 0px;
+                    padding: 2px 9px;
                 }
             """)
-            layout.addWidget(self.notes_list, 1)
+            content_layout.addWidget(self.notes_list, 1)
+            layout.addWidget(content, 1)
+            self.setLayout(layout)
 
     def set_notes(self, notes: list):
         self.title.setText(f"Previous notes ({len(notes)})")
         self.notes_list.clear()
         for note_id, content, created_at in notes:
-            item = QListWidgetItem(f"[{created_at}] {content}")
+            item = QListWidgetItem(f"({created_at}, SIGNATURE)\n {content}")
             item.setData(Qt.ItemDataRole.UserRole, note_id)  # Store the database ID invisibly on the list item
             self.notes_list.addItem(item)
             
@@ -178,15 +190,17 @@ class Note(QFrame):
         self.is_expanded = False  # Track whether the note input field is currently expanded
 
         self.expand_button = QPushButton("⤢")
-        self.expand_button.setFixedSize(26, 26)
+        self.expand_button.setFixedSize(28, 28)
         self.expand_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.expand_button.setToolTip("Expand note")
         self.expand_button.setStyleSheet("""
             QPushButton {
                 background-color: white;
-                border: 1.5px solid #1a1a2e;
-                margin: 4px;
-                font-size: 13px;
+                color: black;
+                border: 1px solid gray;
+                margin: 6px;
+                font-size: 12px;
+                font-weight: bold;
                 padding: 0px;
             }
             QPushButton:hover {
@@ -233,10 +247,12 @@ class Note(QFrame):
             self.delete_button
         ]
 
-        
-     
         for btn in buttons:
-            btn.setFixedSize(75, 30)
+            btn.setFixedHeight(30)
+            btn.setSizePolicy(
+                QSizePolicy.Policy.Ignored,
+                QSizePolicy.Policy.Fixed,
+            )
  
             btn.setStyleSheet("""
                 QPushButton {
@@ -259,9 +275,10 @@ class Note(QFrame):
 
         button_layout = QHBoxLayout()
 
-        button_layout.addWidget(self.save_button)
-        button_layout.addWidget(self.edit_button)
-        button_layout.addWidget(self.delete_button)
+        button_layout.setContentsMargins(0, 0, 0, 0)
+
+        for button in buttons:
+            button_layout.addWidget(button, 1)
 
         
         self.signature.setFixedHeight(30)
