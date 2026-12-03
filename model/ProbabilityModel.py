@@ -1,4 +1,5 @@
 from bibli import *
+from model.ExploreModel import ExploreModel #Not precisely the correct way to do this...
 
 class ProbabilityModel:
     def __init__(self):
@@ -40,7 +41,10 @@ class ProbabilityModel:
         # Retrieve model coefficients
         coefficients = model.coef_[0]
 
-        return probability, contributions, feature_names, coefficients
+        display_feature_names = [
+            ExploreModel.clean_feature_name(name) for name in feature_names
+        ]
+        return probability, contributions, display_feature_names, coefficients
 
     def CalculateContributions(self, model, features_scaled):
 
