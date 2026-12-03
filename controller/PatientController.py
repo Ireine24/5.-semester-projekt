@@ -39,6 +39,10 @@ class PatientController(QObject):
         # Retrieve all data
         allData = self.db_handler.getAllData(PatientID) # calls a method from db_handler.py
 
+        print("\n=== DATA HENTET FRA DATABASE ===")
+        print(allData)
+        print("===============================\n")
+
         if allData is None:
             self.search_bar.showError("Please enter a valid Patient ID (1-56)")
             return

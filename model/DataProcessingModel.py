@@ -13,4 +13,4 @@ class DataProcessing():
         # Calculate the current age (estimation):
         age = first_examination_age + (date.today().year - examination_year) 
         return age
-        
+

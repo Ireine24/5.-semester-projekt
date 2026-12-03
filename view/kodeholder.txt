@@ -84,3 +84,17 @@ til linjer
         line.setStyleSheet("background-color: #000000;")
 
         layout.addWidget(line)
+
+
+til pytest serchbar
+    def test_search_input_kan_redigeres(qtbot):
+        vindue = SearchBarView()
+        qtbot.addWidget(vindue)
+        vindue.show()
+
+        # Simuler et rigtigt museklik i feltet og tast nogle bogstaver
+        qtbot.mouseClick(vindue.search_input, Qt.MouseButton.LeftButton)
+        qtbot.keyClicks(vindue.search_input, "Test tekst")
+
+        # Bekræft at teksten rent faktisk er landet i feltet
+        assert vindue.search_input.text() == "Test tekst"
