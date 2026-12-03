@@ -25,7 +25,8 @@ from PyQt6.QtWidgets import (
     QButtonGroup,
     QScrollArea,
     QListWidget, # with this a list of scrollable items can be made
-    QListWidgetItem # This is an object repræsenting af single element (row) in the QListWidget
+    QListWidgetItem, # This is an object repræsenting af single element (row) in the QListWidget
+    QSizePolicy
 )
 
 from PyQt6.QtCore import Qt, QDate, pyqtSignal, QObject, QPoint, QTimer

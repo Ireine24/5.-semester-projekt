@@ -61,6 +61,13 @@ class PatientController(QObject):
         examinations = len(self.db_handler.allData["Examinations"])
         age = self.data_processing.calculateAge(self.db_handler.allData["Examinations"])  # Calculate age using the DataProcessing class   
 
+        if examinations == 1:
+            QMessageBox.information(
+                self.patient_panel,
+                "Limited Functionality",
+                "Only 1 examination available, system functionality restricted.",
+            )
+
         # Update PatientInformationView
         self.patient_panel.updatePatientInformation(
             PatientID, age, gender, examinations

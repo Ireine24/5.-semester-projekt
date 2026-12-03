@@ -1,4 +1,6 @@
 from bibli import *
+from PyQt6.QtGui import QPainter
+from PyQt6.QtWidgets import QStyle, QStyleOptionButton
 
 
 # Right-side MRI panel containing sequence selection
@@ -79,8 +81,14 @@ class MRISequencePanel(QFrame):
         layout = QVBoxLayout()
 
         # Panel title
-        title = QLabel("MRI SEQUENCE")
+        title = QLabel("MRI sequence")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title.setStyleSheet("""
+            font-size: 14px;
+            font-weight: bold;
+            color: #000000;
+            text-align: center;
+        """)
 
         # MRI sequence buttons
         self.ssfse_btn = QPushButton("SSFSE")
@@ -147,11 +155,17 @@ class ProbabilityPanel(QFrame):
         layout = QVBoxLayout()
 
          # Section title
-        title = QLabel("PROBABILITY")
+        title = QLabel("Probability")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title.setStyleSheet("""
+            font-size: 14px;
+            font-weight: bold;
+            color: black;
+            text-align: center;
+        """)
 
         #Placeholder prediction value (later this value should be loaded from the model)
-        self.probability_box = QLabel("CP\n--%")
+        self.probability_box = QLabel("CP\n-")
         self.probability_box.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         # Stores the feature names and corresponding feature contributions used later in the prediction explanation window
@@ -164,6 +178,7 @@ class ProbabilityPanel(QFrame):
         #Background color for prediction box is white prior to patient selection
         self.probability_box.setStyleSheet(f"""
             background-color: white;
+            color: black;"""  """
             font-size: 20px;
             font-weight: bold;
             padding: 15px;
@@ -239,6 +254,11 @@ class ProbabilityExplanation(QDialog):
 
         # Configure dialog window
         self.setWindowTitle("Prediction Explanation")
+        self.setStyleSheet("""
+            QDialog {
+                background-color: white;
+            }
+        """)
         self.resize(700, 400)
         layout = QVBoxLayout()
 
@@ -260,12 +280,23 @@ class ProbabilityExplanation(QDialog):
         # Apply color coding corresponding to the current CP risk
         risk_label.setStyleSheet(f"""
             background-color: {risk_color};
+            color: black;
             font-size: 14px;
             font-weight: bold;
             padding: 10px;
         """)
+        risk_label.setFixedHeight(34)
 
         layout.addWidget(risk_label)
+
+        explanation = QLabel(
+            "Feature contributions are shown below, the colored:\n"
+            "Red bars increases the predicted CP probability\n"
+            "Green bars increase the predicted not-CP probability"
+        )
+        explanation.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        explanation.setStyleSheet("color: black;")
+        layout.addWidget(explanation)
 
         # Create matplotlib figure
         figure = Figure(figsize=(7, 4))
@@ -285,11 +316,8 @@ class ProbabilityExplanation(QDialog):
         # Green = contributes away from CP
         colors = []
         
-        for coefficient, contribution in zip(
-            coefficients,
-            contributions
-        ):
-            if coefficient * contribution > 0:
+        for contribution in contributions:
+            if contribution > 0:
                 colors.append("#f48f8f")
             else:
                 colors.append("#a7f48f")
@@ -318,11 +346,17 @@ class StagePanel(QFrame):
         layout = QVBoxLayout()
 
         # Section title
-        title = QLabel("STAGE")
+        title = QLabel("Stage")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
+        title.setStyleSheet("""
+            font-size: 14px;
+            font-weight: bold;
+            color: #000000;
+            text-align: center;
+        """)
+        
         # Placeholder stage prediction (later this should be loaded from the model)
-        self.stage_box = QLabel("stage --\n")
+        self.stage_box = QLabel("Stage -\n")
         self.stage_box.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         # Background color for stage classification is white prior to patient selection
@@ -349,11 +383,11 @@ class StagePanel(QFrame):
 
         # Maps Cambridge Score values to stage descriptions
         mapping = {
-            0: "stage 0 \n(Normal)",
-            1: "stage 1 \n(Equivocal)",
-            2: "stage 2 \n(Mild) ",
-            3: "stage 3\n(Moderate)",
-            4: "stage 4\n(Severe)"
+            0: "Stage 0 \n(Normal)",
+            1: "Stage 1 \n(Equivocal)",
+            2: "Stage 2 \n(Mild) ",
+            3: "Stage 3\n(Moderate)",
+            4: "Stage 4\n(Severe)"
         }
 
         # Store the current Cambridge Score for use
@@ -361,7 +395,7 @@ class StagePanel(QFrame):
 
         # Update the displayed stage classification
         self.stage_box.setText(
-            mapping.get(cambridge_score, "stage --\n")
+            mapping.get(cambridge_score, "Stage -\n")
         ) 
 
         # Apply color coding based on disease severity
@@ -372,7 +406,6 @@ class StagePanel(QFrame):
         else:
             color = "#f48f8f"  
 
-        # Update the stage panel color
         self.stage_box.setStyleSheet(f"""
             background-color: {color};
             font-size: 18px;
@@ -404,6 +437,11 @@ class StageExplanation(QDialog):
 
         # Configure dialog window
         self.setWindowTitle("Stage Explanation")
+        self.setStyleSheet("""
+            QDialog {
+                background-color: white;
+            }
+        """)
         self.resize(700, 400)
         layout = QVBoxLayout()
 
@@ -425,24 +463,29 @@ class StageExplanation(QDialog):
         )
         severity_label.setStyleSheet(f"""
             background-color: {color};
-            font-size: 18px;
+            color: black;
+            font-size: 14px;
             font-weight: bold;
             padding: 10px;
         """)
+        severity_label.setFixedHeight(34)
 
         layout.addWidget(severity_label)
 
         # Description of the stage classification system
-        explanation = QLabel("""
-            Disease severity is categorized into five stages:
-            • 0 - Normal
-            • 1 - Equivocal
-            • 2 - Mild
-            • 3 - Moderate
-            • 4 - Severe
-         """)
-
+        explanation = QLabel(
+            "Disease severity is categorized into five stages:\n"
+            "0 - Normal\n"
+            "1 - Equivocal\n"
+            "2 - Mild\n"
+            "3 - Moderate\n"
+            "4 - Severe"
+        )
         explanation.setWordWrap(True)
+        explanation.setStyleSheet("color: black; font-size: 10pt;")
+        explanation.setAlignment(
+            Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignHCenter
+        )
 
         layout.addWidget(explanation)
 
@@ -460,8 +503,14 @@ class DurationPanel(QFrame):
         layout = QVBoxLayout()
 
          # Section title
-        title = QLabel("DURATION")
+        title = QLabel("Duration")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title.setStyleSheet("""
+            font-size: 14px;
+            font-weight: bold;
+            color: #000000;
+            text-align: center;
+        """)
         layout.addWidget(title)
 
         # Layout for examination checkboxes
@@ -494,7 +543,7 @@ class DurationPanel(QFrame):
             except ValueError:
                 formatted_date = date
 
-            checkbox = QCheckBox(formatted_date)
+            checkbox = BorderedFeatureCheckBox(formatted_date)
 
             # Automatically select all examinations by default
             checkbox.setChecked(True)
@@ -524,6 +573,21 @@ class DurationPanel(QFrame):
 
 
 # -------------------------------------Features/checkboxes-----------------------------------------
+class BorderedFeatureCheckBox(QCheckBox):
+    def paintEvent(self, event):
+        super().paintEvent(event)
+
+        option = QStyleOptionButton()
+        self.initStyleOption(option)
+        indicator = self.style().subElementRect(
+            QStyle.SubElement.SE_CheckBoxIndicator, option, self
+        )
+        painter = QPainter(self)
+        painter.setPen(QColor("gray"))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawRect(indicator.adjusted(0, 0, -1, -1))
+
+
 class FeatureSelectionPanel(QFrame):
     def __init__(self):
         super().__init__()
@@ -532,8 +596,14 @@ class FeatureSelectionPanel(QFrame):
         main_layout.setContentsMargins(8, 8, 8, 8)
         main_layout.setSpacing(6)
 
-        title = QLabel("FEATURES")
+        title = QLabel("Features")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title.setStyleSheet("""
+            font-size: 14px;
+            font-weight: bold;
+            color: #000000;
+            text-align: center;
+        """)
         main_layout.addWidget(title)
 
         # Scroll area so all groups and features can be seen
@@ -567,7 +637,7 @@ class FeatureSelectionPanel(QFrame):
 
         for group_name, features in feature_groups.items():
             # Group checkbox with bold text
-            group_cb = QCheckBox(group_name)
+            group_cb = BorderedFeatureCheckBox(group_name)
             group_cb.setStyleSheet("font-weight: bold;")
             self.checkbox_layout.addWidget(group_cb)
             self.group_checkboxes[group_name] = group_cb
@@ -578,7 +648,7 @@ class FeatureSelectionPanel(QFrame):
             features_layout.setSpacing(3)
 
             for feature_name in features:
-                feature_cb = QCheckBox(feature_name)
+                feature_cb = BorderedFeatureCheckBox(feature_name)
                 features_layout.addWidget(feature_cb)
                 self.feature_checkboxes[feature_name] = feature_cb
 

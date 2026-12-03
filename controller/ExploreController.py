@@ -13,6 +13,7 @@ class ExploreController:
         self.current_patient_id: int | str | None = None
         self.current_sequence_type: str = "SSFSE"
         self.excluded_dates: set[str] = set()
+        self.only_one_examination = False
 
         if right_panel is not None:
             self.connect_right_panel(right_panel)
@@ -29,8 +30,10 @@ class ExploreController:
 
         print("--- Debug Explore ---")
         print("all_data er None?:", all_data is None)
+        self.only_one_examination = False
         if all_data is not None:
             print("Antal Examinations:", len(all_data["Examinations"]))
+            self.only_one_examination = len(all_data["Examinations"]) == 1
             print("Antal Radiomics:", len(all_data["Radiomics"]))
             seqs = {row["SequenceType"]for row in all_data["Radiomics"]}
             print("Sekvenser i DB:", seqs, "| Valgt:", self.model.current_sequence_type)
@@ -121,104 +124,6 @@ class ExploreController:
         print("set_selected_dates:", selected_dates, "| excluded:", self.excluded_dates)
         self.refresh_view()
 
-    # Helper method, searches through objekts and finds the first attribute that matches the name given in the function
-    @staticmethod
-    def _find_first_attr(obj: QWidget, names: list[str]):
-        for name in names:
-            if hasattr(obj, name):
-                return getattr(obj, name)
-        return None
-
-    # Method for handling the connecting of dates to different types of widgets: QDateEdit, QComboBox, QLineEdit
-    def _bind_single_date_widget(self, widget: QWidget, setter):
-        if isinstance(widget, QDateEdit):
-            widget.dateChanged.connect(
-                lambda qdate: setter(qdate.toString("dd/MM/yyyy"))
-            )
-            setter(widget.date().toString("dd/MM/yyyy"), refresh=False)
-        elif isinstance(widget, QComboBox):
-            widget.currentTextChanged.connect(setter)
-            if widget.currentText():
-                setter(widget.currentText(), refresh=False)
-        elif isinstance(widget, QLineEdit):
-            widget.editingFinished.connect(lambda: setter(widget.text()))
-            if widget.text():
-                setter(widget.text(), refresh=False)
-
-    # Connects a widgets to the excluded dates
-    def _bind_exclude_widget(self, widget: QWidget):
-        if isinstance(widget, QListWidget):
-            def on_list_changed():
-                excluded = []
-                for i in range(widget.count()):
-                    item = widget.item(i)
-                    if (
-                        item.checkState() == Qt.CheckState.Checked
-                        or item.isSelected()
-                    ):
-                        excluded.append(item.text().strip())
-                self.set_excluded_dates(excluded)
-
-            widget.itemChanged.connect(lambda _: on_list_changed())
-            widget.itemSelectionChanged.connect(on_list_changed)
-        elif isinstance(widget, QLineEdit):
-            widget.editingFinished.connect(
-                lambda: self.set_excluded_dates(
-                    [d.strip() for d in widget.text().split(",") if d.strip()]
-                )
-            )
-        elif isinstance(widget, QComboBox):
-            widget.currentTextChanged.connect(self.toggle_excluded_date)
-
-    # Date filtering
-    # Sets the from date
-    def set_from_date(self, date_value: str | QDate | None, 
-        refresh: bool = True):
-        if isinstance(date_value, QDate):
-            date_value = date_value.toString("dd/MM/yyyy")
-        self.from_date = self.model.normalize_date_str(date_value)
-        if refresh:
-            self.refresh_view()
-    # Sets the to date
-    def set_to_date(self, date_value: str | QDate | None,
-        refresh: bool = True):
-        if isinstance(date_value, QDate):
-            date_value = date_value.toString("dd/MM/yyyy")
-        self.to_date = self.model.normalize_date_str(date_value)
-        if refresh:
-            self.refresh_view()
-    # Dictionary that sets the excluded dates for the patient, updates whenever it is changed
-    def set_excluded_dates(self, dates: list[str] | set[str], refresh: bool = True):
-        self.excluded_dates = {
-            norm
-            for d in dates
-            if (norm := self.model.normalize_date_str(d)) is not None
-        }
-        if refresh:
-            self.refresh_view()
-    # Removes one date or adds one date to the excluded list and updates the view
-    def toggle_excluded_date(self, date_str: str):
-        norm = self.model.normalize_date_str(date_str)
-        if not norm:
-            return
-        if norm in self.excluded_dates:
-            self.excluded_dates.remove(norm)
-        else:
-            self.excluded_dates.add(norm)
-        self.refresh_view()
-
-    # Function that updates all three date filters and updates view
-    def set_date_filter(
-        self,
-        from_date: str | QDate | None = None,
-        to_date: str | QDate | None = None,
-        excluded_dates: list[str] | set[str] | None = None,
-    ):
-        self.set_from_date(from_date, refresh=False)
-        self.set_to_date(to_date, refresh=False)
-        self.set_excluded_dates(excluded_dates or [], refresh=False)
-        self.refresh_view()
-
     def select_group(self, group_name: str):
         if group_name not in self.group_checkboxes:
             raise ValueError(f"Unknown feature group: {group_name}")
@@ -295,5 +200,5 @@ class ExploreController:
         table_rows = self.model.get_table_rows(valid_features, filtered_dates)
 
         self.view.update_date_range(filtered_dates)
-        self.view.update_graph(filtered_dates, plot_series)
+        self.view.update_graph(filtered_dates, plot_series, self.only_one_examination)
         self.view.update_table(filtered_dates, valid_features, table_rows)

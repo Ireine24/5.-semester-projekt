@@ -6,40 +6,31 @@ class ExploreView(QWidget):
         super().__init__()
         self._expanded_section: str | None = None
 
-        main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(15, 5, 15, 10)
-        main_layout.setSpacing(10)
-
-        # Top line
-        header_row = QHBoxLayout()
-        header_row.addSpacing(28)
-        header_row.addStretch()
-
-        # Range label over graph
-        self.date_range_label = QLabel("<b>CHANGES</b>")
-        self.date_range_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.date_range_label.setStyleSheet("font-size: 16px; color: black;")
-        header_row.addWidget(self.date_range_label)
-
-        header_row.addStretch()
-
-        self.expand_graph_btn = self._create_expand_button()
-        self.expand_graph_btn.clicked.connect(lambda: self._toggle_expand("graph"))
-        sp = self.expand_graph_btn.sizePolicy()
-        sp.setRetainSizeWhenHidden(True)
-        self.expand_graph_btn.setSizePolicy(sp)
-        header_row.addWidget(self.expand_graph_btn)
-
-        main_layout.addLayout(header_row)
+        self.main_layout = QVBoxLayout(self)
+        self.main_layout.setContentsMargins(0, 10, 0, 0)
+        self.main_layout.setSpacing(12)
 
         # Graph
         self.graph_container = QWidget()
         graph_layout = QVBoxLayout(self.graph_container)
-        graph_layout.setContentsMargins(0, 0, 0, 0)
-        graph_layout.setSpacing(0)
+        graph_layout.setContentsMargins(8, 4, 8, 4)
+        graph_layout.setSpacing(6)
+
+        self.date_range_label = QLabel("<b>Changes</b>")
+        self.date_range_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.date_range_label.setStyleSheet("font-size: 16px; color: black;")
+        self.expand_graph_btn = self._create_expand_button()
+        self.expand_graph_btn.clicked.connect(
+            lambda: self._toggle_expand("graph")
+        )
+        graph_layout.addWidget(
+            self._create_title_header(
+                self.date_range_label, self.expand_graph_btn
+            )
+        )
 
         self.graph_widget = RadiomicsGraphWidget()
-        graph_layout.addWidget(self.graph_widget)
+        graph_layout.addWidget(self.graph_widget, stretch=1)
 
         # Separating line between graph and table
         self.separator = QFrame()
@@ -49,37 +40,42 @@ class ExploreView(QWidget):
 
         # Table
         self.table_container = QWidget()
-        table_row = QHBoxLayout(self.table_container)
-        table_row.setContentsMargins(0, 5, 0, 0)
-        table_row.setSpacing(8)
+        table_layout = QVBoxLayout(self.table_container)
+        table_layout.setContentsMargins(8, 4, 8, 4)
+        table_layout.setSpacing(6)
 
-        self.table_widget = RadiomicsTableWidget()
-
-        expand_table_col = QVBoxLayout()
-        expand_table_col.setContentsMargins(0, 0, 0, 0)
+        self.title = QLabel("Timeline of features")
+        self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.title.setStyleSheet("font-size: 16px; font-weight: bold;")
         self.expand_table_btn = self._create_expand_button()
-        self.expand_table_btn.clicked.connect(lambda: self._toggle_expand("table"))
-        expand_table_col.addWidget(self.expand_table_btn)
-        expand_table_col.addStretch()
+        self.expand_table_btn.clicked.connect(
+            lambda: self._toggle_expand("table")
+        )
+        table_layout.addWidget(
+            self._create_title_header(self.title, self.expand_table_btn)
+        )
 
+        table_row = QHBoxLayout()
+        table_row.setContentsMargins(0, 5, 0, 0)
+        self.table_widget = RadiomicsTableWidget()
         table_row.addWidget(self.table_widget, stretch=1)
-        table_row.addLayout(expand_table_col)
+        table_layout.addLayout(table_row, stretch=1)
 
-        main_layout.addWidget(self.graph_container, stretch=5)
-        main_layout.addWidget(self.separator)
-        main_layout.addWidget(self.table_container, stretch=4)
+        self.main_layout.addWidget(self.graph_container, stretch=5)
+        self.main_layout.addWidget(self.separator)
+        self.main_layout.addWidget(self.table_container, stretch=4)
 
     # Creates the expand button
     def _create_expand_button(self) -> QPushButton:
         btn = QPushButton("⤢")
         btn.setFixedSize(28, 28)
         btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        btn.setToolTip("Udvid / gendan visning")
+        btn.setToolTip("Expand / Restore view")
         btn.setStyleSheet("""
             QPushButton {
                 background-color: white;
-                color: #1d1a7a;
-                border: 2px solid #1d1a7a;
+                color: black;
+                border: 1px solid gray;
                 font-size: 16px;
                 font-weight: bold;
             }
@@ -88,6 +84,25 @@ class ExploreView(QWidget):
             }
         """)
         return btn
+
+    @staticmethod
+    def _create_title_header(title: QLabel, expand_button: QPushButton) -> QWidget:
+        header_widget = QWidget()
+        header = QGridLayout(header_widget)
+        header.setContentsMargins(0, 0, 0, 0)
+        header.setColumnStretch(0, 1)
+        header.setColumnStretch(2, 1)
+        button_width = expand_button.sizeHint().width()
+        header.setColumnMinimumWidth(0, button_width)
+        header.setColumnMinimumWidth(2, button_width)
+        header.addWidget(QWidget(), 0, 0)
+        header.addWidget(
+            title, 0, 1, alignment=Qt.AlignmentFlag.AlignCenter
+        )
+        header.addWidget(
+            expand_button, 0, 2, alignment=Qt.AlignmentFlag.AlignRight
+        )
+        return header_widget
 
     # Toggles between the expanded and normal look
     def _toggle_expand(self, section: str):
@@ -117,17 +132,22 @@ class ExploreView(QWidget):
     # Updates the text at the top to reflect the newest selected dates
     def update_date_range(self, dates: list[str]):
         if not dates:
-            self.date_range_label.setText("<b>CHANGES</b> (ingen datoer valgt)")
+            self.date_range_label.setText("<b>Changes</b> (no dates selected)")
         elif len(dates) == 1:
-            self.date_range_label.setText(f"<b>BASELINE</b> {dates[0]}")
+            self.date_range_label.setText(f"<b>Baseline</b> {dates[0]}")
         else:
             self.date_range_label.setText(
-                f"<b>CHANGES</b> from <b>{dates[0]}</b> to <b>{dates[-1]}</b>"
+                f"<b>Changes</b> from <b>{dates[0]}</b> to <b>{dates[-1]}</b>"
             )
 
     # Methods updates graph and table when new dates are selected
-    def update_graph(self, dates: list[str], series: dict[str, dict]):
-        self.graph_widget.plot_features(dates, series)
+    def update_graph(
+        self,
+        dates: list[str],
+        series: dict[str, dict],
+        only_one_examination: bool = False,
+    ):
+        self.graph_widget.plot_features(dates, series, only_one_examination)
 
     def update_table(self, dates: list[str], features: list[str], rows: list[list[str]]):
         self.table_widget.populate(dates, features, rows)
@@ -146,7 +166,12 @@ class RadiomicsGraphWidget(QWidget):
         layout.addWidget(self.canvas)
 
     # Draws the graph
-    def plot_features(self, dates: list[str], series: dict[str, dict]):
+    def plot_features(
+        self,
+        dates: list[str],
+        series: dict[str, dict],
+        only_one_examination: bool = False,
+    ):
         # Clear the old plot if a plot is there
         self.figure.clear()
         ax = self.figure.add_subplot(111)
@@ -173,11 +198,22 @@ class RadiomicsGraphWidget(QWidget):
 
         all_values: list[float] = []
 
-        if not dates:
+        if only_one_examination:
             ax.text(
                 0.5,
                 0.5,
-                "Ingen undersøgelser i det valgte datointerval",
+                "Only 1 examination available",
+                transform=ax.transAxes,
+                ha="center",
+                va="center",
+                color="#777777",
+                fontsize=11,
+            )
+        elif not dates:
+            ax.text(
+                0.5,
+                0.5,
+                "No examinations in the choosen time interval",
                 transform=ax.transAxes,
                 ha="center",
                 va="center",
@@ -188,7 +224,7 @@ class RadiomicsGraphWidget(QWidget):
             ax.text(
                 0.5,
                 0.5,
-                "Vælg en eller flere features i panelet til højre",
+                "Select one or more features in the panel on the right",
                 transform=ax.transAxes,
                 ha="center",
                 va="center",

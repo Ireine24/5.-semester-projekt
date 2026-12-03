@@ -71,9 +71,8 @@ class OverView(QWidget):
         # Create the timeline widget.
         self.timeline_widget = CategoryTimelineWidget()
 
-        # Connect the maximize signal to the method that controls
-        # the visibility of the other dashboard components.
-        self.timeline_widget.maximize_toggled.connect(self._set_timeline_maximized)
+        # Hide the dashboard summary while the graph or table is expanded.
+        self.timeline_widget.expand_toggled.connect(self._set_timeline_expanded)
 
         # Add the components to the dashboard layout.
         dashboard_layout.addWidget(self.category_overview)
@@ -83,21 +82,23 @@ class OverView(QWidget):
         # Add the dashboard layout to the main layout.
         layout.addLayout(dashboard_layout)
 
-    def update_timeline(self, data):
+    def update_timeline(self, data, only_one_examination=False):
         # Update the category overview with the dates and recent changes.
         self.category_overview.update_changesfromtotitle(data["dates"], data["recent_changes"])
 
         # Update the timeline graph and table with the supplied data.
-        self.timeline_widget.update_data(data["dates"], data["series"], data["rows"])
+        self.timeline_widget.update_data(
+            data["dates"],
+            data["series"],
+            data["rows"],
+            only_one_examination,
+        )
 
-    def _set_timeline_maximized(self, maximized):
+    def _set_timeline_expanded(self, expanded):
         # Hide the category overview and separator when the timeline
-        # is maximized. Restore them when the timeline is minimized.
-        self.category_overview.setVisible(not maximized)
-        self.separator.setVisible(not maximized)
-
-        # Update the maximize button symbol to reflect the current state.
-        self.timeline_widget.maximize_button.setText("⤡" if maximized else "⤢")
+        # graph or table is expanded, then restore them on return.
+        self.category_overview.setVisible(not expanded)
+        self.separator.setVisible(not expanded)
 
 class CategoryButtonOverview(QFrame):
     # Signal emitted when the user selects one of the category buttons.
@@ -109,11 +110,11 @@ class CategoryButtonOverview(QFrame):
 
         # Create the main vertical layout.
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(8, 0, 8, 4)
-        layout.setSpacing(8)
+        layout.setContentsMargins(8, 4, 8, 4)
+        layout.setSpacing(6)
 
         # Create and configure the title.
-        self.title = QLabel("CHANGES")
+        self.title = QLabel("Changes")
         self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.title.setStyleSheet("font-size: 16px; font-weight: bold;")
         layout.addWidget(self.title)
@@ -172,10 +173,10 @@ class CategoryButtonOverview(QFrame):
             # when multiple dates are available.
             start_date = dates[-2] if len(dates) > 1 else dates[0]
 
-            self.title.setText(f"CHANGES from {start_date} to {dates[-1]}")
+            self.title.setText(f"<b>Changes</b> from <b>{start_date}</b> to <b>{dates[-1]}</b>")
         else:
             # Display the default title when no dates are available.
-            self.title.setText("CHANGES")
+            self.title.setText("Changes")
 
         # Update each category button with its percentage change.
         for category, button in self.category_buttons.items():
@@ -184,7 +185,7 @@ class CategoryButtonOverview(QFrame):
             # Display a message if no change data is available.
             # Otherwise, format the percentage to one decimal place.
             value = (
-                "No change data"
+                "-"
                 if change is None
                 else f"{change:+.1f}%"
             )
@@ -193,134 +194,93 @@ class CategoryButtonOverview(QFrame):
             button.setText(f"{category}\n{value}")
 
 class CategoryTimelineWidget(QFrame):
-    # Signal emitted whenever the timeline's maximized state changes.
-    maximize_toggled = pyqtSignal(bool)
+    # Signal emitted whenever the selected view is expanded or restored.
+    expand_toggled = pyqtSignal(bool)
 
     def __init__(self):
-        # Initialize the parent QFrame.
         super().__init__()
-
-        # Create the main vertical layout.
+        self._current_mode = "graph"
+        self._is_expanded = False
         layout = QVBoxLayout(self)
         layout.setContentsMargins(8, 4, 8, 4)
         layout.setSpacing(6)
 
-        # Create a separate widget to contain the timeline header.
         header_widget = QWidget()
         header = QGridLayout(header_widget)
         header.setContentsMargins(0, 0, 0, 0)
-
-        # Configure the header columns to keep the title centered.
-        header.setColumnMinimumWidth(0, 150)
-        header.setColumnMinimumWidth(2, 150)
         header.setColumnStretch(0, 1)
         header.setColumnStretch(2, 1)
 
-        # Create and configure the timeline title.
-        self.title = QLabel("TIMELINE OF CATEGORIES")
+        self.title = QLabel("Timeline of categories")
         self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.title.setStyleSheet("font-size: 16px; font-weight: bold;")
 
-        # Create buttons for switching between graph and table.
         self.graph_button = QPushButton("Graph")
         self.table_button = QPushButton("Table")
-
-        # Make the buttons checkable.
         self.graph_button.setCheckable(True)
         self.table_button.setCheckable(True)
-
-        # Group the buttons to ensure only one can be selected at a time.
         self.mode_group = QButtonGroup(self)
         self.mode_group.setExclusive(True)
         self.mode_group.addButton(self.graph_button)
         self.mode_group.addButton(self.table_button)
-
-        # Set the graph representation as the default selection.
         self.graph_button.setChecked(True)
 
-        # Apply styling to the representation buttons.
         for button in (self.graph_button, self.table_button):
             button.setStyleSheet("""
                 QPushButton {
                     padding: 5px 12px;
-                    border: 1px solid #1d1a7a;
                     background-color: #1d1a7a;
                     color: white;
+                    border: 1px solid gray;
                 }
                 QPushButton:checked {
                     background-color: white;
-                    color: #1d1a7a;
+                    color: black;
                 }
             """)
 
-        # Create a container for the representation buttons.
         mode_controls = QWidget()
         mode_layout = QHBoxLayout(mode_controls)
         mode_layout.setContentsMargins(0, 0, 0, 0)
         mode_layout.addWidget(self.graph_button)
         mode_layout.addWidget(self.table_button)
 
-        # Adjust the header columns to accommodate the buttons
-        # while keeping the title centered.
-        controls_width = mode_controls.sizeHint().width()
-        header.setColumnMinimumWidth(0, controls_width)
-        header.setColumnMinimumWidth(2, controls_width)
+        self.expand_button = self._create_expand_button()
+        self.expand_button.clicked.connect(self._toggle_expand)
+        mode_layout.addWidget(self.expand_button)
 
-        # Add the header elements to their respective grid positions.
+        header.setColumnMinimumWidth(0, mode_controls.sizeHint().width())
+        header.setColumnMinimumWidth(2, mode_controls.sizeHint().width())
         header.addWidget(QWidget(), 0, 0)
         header.addWidget(self.title, 0, 1, alignment=Qt.AlignmentFlag.AlignCenter)
         header.addWidget(mode_controls, 0, 2, alignment=Qt.AlignmentFlag.AlignRight)
-
-        # Add the completed header to the main layout.
         layout.addWidget(header_widget)
 
-        # Create a stacked widget to display either the graph or table.
         self.content = QStackedWidget()
-
-        # Create the graph and table representations.
         self.chart = CategoryTimelineGraph()
         self.table = CategoryTimelineTable()
-
-        # Create a separate page to contain the table.
         self.table_page = QWidget()
         table_page_layout = QVBoxLayout(self.table_page)
         table_page_layout.setContentsMargins(0, 0, 0, 0)
+        table_page_layout.addWidget(self.table, stretch=1)
 
-        # Align the table to the top of its page.
-        table_page_layout.addWidget(self.table, alignment=Qt.AlignmentFlag.AlignTop,)
-
-        # Prevent the table from expanding unnecessarily.
-        table_page_layout.addStretch()
-
-        # Add both representations to the stacked widget.
         self.content.addWidget(self.chart)
         self.content.addWidget(self.table_page)
-
-        # Switch to the graph representation when Graph is clicked.
-        self.graph_button.clicked.connect(lambda: self.content.setCurrentWidget(self.chart))
-
-        # Switch to the table representation when Table is clicked.
-        self.table_button.clicked.connect(lambda: self.content.setCurrentWidget(self.table_page))
-
-        # Add the stacked widget to the main layout.
+        self.graph_button.clicked.connect(lambda: self._select_mode("graph"))
+        self.table_button.clicked.connect(lambda: self._select_mode("table"))
         layout.addWidget(self.content, stretch=1)
 
-        # Create a footer layout for the maximize button.
-        footer = QHBoxLayout()
-        footer.addStretch()
-
-        # Create and configure the maximize button.
-        self.maximize_button = QPushButton("⤢")
-        self.maximize_button.setFixedSize(28, 28)
-        self.maximize_button.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.maximize_button.setToolTip("Expand view / Return view")
-
-        # Define the visual appearance of the maximize button.
-        self.maximize_button.setStyleSheet("""
+    @staticmethod
+    def _create_expand_button() -> QPushButton:
+        button = QPushButton("⤢")
+        button.setFixedSize(28, 28)
+        button.setCursor(Qt.CursorShape.PointingHandCursor)
+        button.setToolTip("Expand / Restore view")
+        button.setStyleSheet("""
             QPushButton {
                 background-color: white;
-                color: #1d1a7a;
-                border: 2px solid #1d1a7a;
+                color: black;
+                border: 1px solid gray;
                 font-size: 16px;
                 font-weight: bold;
             }
@@ -328,30 +288,27 @@ class CategoryTimelineWidget(QFrame):
                 background-color: #f0f0f8;
             }
         """)
+        return button
 
-        # Connect the button click to the maximize method.
-        self.maximize_button.clicked.connect(self._toggle_maximize)
-
-        # Add the button to the footer and the footer to the main layout.
-        footer.addWidget(self.maximize_button)
-        layout.addLayout(footer)
-
-        # Initialize the maximized state.
-        self._maximized = False
-
-    def update_data(self, dates, series, rows):
+    def update_data(self, dates, series, rows, only_one_examination=False):
         # Update the graph representation with the supplied data.
-        self.chart.plot_features(dates, series)
+        self.chart.plot_features(dates, series, only_one_examination)
 
         # Update the table representation with the supplied data.
         self.table.populate(rows)
 
-    def _toggle_maximize(self):
-        # Reverse the current maximized state.
-        self._maximized = not self._maximized
+    def _select_mode(self, mode: str):
+        self._current_mode = mode
+        self.content.setCurrentWidget(
+            self.chart if mode == "graph" else self.table_page
+        )
+        self.table.set_expanded(self._is_expanded and mode == "table")
 
-        # Notify the parent component that the state has changed.
-        self.maximize_toggled.emit(self._maximized)
+    def _toggle_expand(self):
+        self._is_expanded = not self._is_expanded
+        self.expand_button.setText("⤡" if self._is_expanded else "⤢")
+        self.table.set_expanded(self._is_expanded and self._current_mode == "table")
+        self.expand_toggled.emit(self._is_expanded)
 
 class CategoryTimelineGraph(QWidget):
     # Initialize the graph widget and its Matplotlib canvas.
@@ -370,7 +327,7 @@ class CategoryTimelineGraph(QWidget):
         # Add the canvas to the layout.
         layout.addWidget(self.canvas)
 
-    def plot_features(self, dates: list[str], series: dict[str, dict]):
+    def plot_features(self, dates: list[str], series: dict[str, dict], only_one_examination: bool = False,):
         # Clear the previous graph before drawing a new one.
         self.figure.clear()
 
@@ -411,8 +368,12 @@ class CategoryTimelineGraph(QWidget):
             for data in series.values()
         )
 
+        # Display a message when the patient has only one examination.
+        if only_one_examination:
+            ax.text(0.5, 0.5, "Only 1 examination available", transform=ax.transAxes, ha="center", va="center", color="#777777", fontsize=11,)
+
         # Display a message when no dates have been selected.
-        if not dates:
+        elif not dates:
             ax.text(0.5, 0.5, "No available data", transform=ax.transAxes, ha="center", va="center", color="#777777", fontsize=11, )
 
         elif not has_plottable_data:
@@ -530,74 +491,104 @@ class CategoryTimelineTable(QTableWidget):
     HEADERS = OVERVIEW_TABLE_HEADERS
 
     def __init__(self):
-        # Initialize the parent QTableWidget.
         super().__init__()
-
-        # Prevent the user from editing or selecting table contents.
+        self._min_row_height = 44
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
-
-        # Hide the vertical row headers.
         self.verticalHeader().setVisible(False)
+        self.setShowGrid(True)
+        self._apply_style(font_size=12)
 
-        # Enable alternating row colours.
-        self.setAlternatingRowColors(True)
-
-        # Configure the table appearance.
-        self.setStyleSheet("""
-            QTableWidget {
-                gridline-color: #cccccc;
+    def _apply_style(self, font_size: int):
+        self.setStyleSheet(f"""
+            QTableWidget {{
+                background-color: white;
+                color: black;
+                gridline-color: #333333;
                 border: 1px solid #333333;
-            }
-            QHeaderView::section {
+                font-size: {font_size}px;
+            }}
+            QHeaderView::section {{
                 background-color: #1d1a7a;
                 color: white;
                 font-weight: bold;
-                padding: 7px;
-            }
+                font-size: {font_size}px;
+                padding: 8px;
+                border: 1px solid #1d1a7a;
+                text-align: left;
+            }}
         """)
 
-    def populate(self, rows):
-        # Clear the existing table contents.
-        self.clear()
+    def set_expanded(self, expanded: bool):
+        self._min_row_height = 56 if expanded else 44
+        self._apply_style(font_size=15 if expanded else 12)
+        self.horizontalHeader().setMinimumHeight(54 if expanded else 44)
+        self._update_row_sizing()
 
-        # Configure the number of columns, headers and rows.
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._update_row_sizing()
+
+    def _update_row_sizing(self):
+        row_count = self.rowCount()
+        if row_count == 0:
+            return
+
+        vertical_header = self.verticalHeader()
+        available_height = self.viewport().height()
+        if (
+            available_height > 0
+            and row_count * self._min_row_height <= available_height
+        ):
+            if (
+                vertical_header.sectionResizeMode(0)
+                != QHeaderView.ResizeMode.Stretch
+            ):
+                vertical_header.setSectionResizeMode(
+                    QHeaderView.ResizeMode.Stretch
+                )
+        else:
+            if (
+                vertical_header.sectionResizeMode(0)
+                != QHeaderView.ResizeMode.Fixed
+            ):
+                vertical_header.setSectionResizeMode(
+                    QHeaderView.ResizeMode.Fixed
+                )
+            for row in range(row_count):
+                target_height = (
+                    self._min_row_height + 6
+                    if row == 0
+                    else self._min_row_height
+                )
+                if self.rowHeight(row) != target_height:
+                    self.setRowHeight(row, target_height)
+
+    def populate(self, rows):
+        self.clear()
+        self.setRowCount(len(rows))
         self.setColumnCount(len(self.HEADERS))
         self.setHorizontalHeaderLabels(self.HEADERS)
-        self.setRowCount(len(rows))
 
-        # Set the date column to a fixed width.
-        self.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
-        self.setColumnWidth(0, 130)
-
-        # Allow the remaining columns to stretch.
+        header = self.horizontalHeader()
+        header.setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        header.setMinimumHeight(54 if self._min_row_height > 44 else 44)
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         for column in range(1, len(self.HEADERS)):
-            self.horizontalHeader().setSectionResizeMode(column, QHeaderView.ResizeMode.Stretch)
+            header.setSectionResizeMode(column, QHeaderView.ResizeMode.Stretch)
 
-        # Iterate through the supplied rows and populate each table cell.
+        bold_font = QFont()
+        bold_font.setBold(True)
         for row_index, row in enumerate(rows):
             for column_index, text in enumerate(row):
-
-                # Create a table item containing the supplied text.
-                item = QTableWidgetItem(text)
-
-                # Center the text within the table cell.
-                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-
-                # Insert the item into its corresponding row and column.
+                if column_index == 0:
+                    date_text = f"{text}\nBaseline" if row_index == 0 else text
+                    item = QTableWidgetItem(date_text)
+                    item.setFont(bold_font)
+                    item.setTextAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+                else:
+                    item = QTableWidgetItem(text)
+                    item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                 self.setItem(row_index, column_index, item)
 
-        # Adjust row heights to fit their contents.
-        self.resizeRowsToContents()
-
-        # Calculate the height required for the table header.
-        header_height = max(self.horizontalHeader().height(), self.horizontalHeader().sizeHint().height(), )
-
-        # Calculate the combined height of all table rows.
-        rows_height = sum(
-            self.rowHeight(index)
-            for index in range(len(rows))
-        )
-
-        # Set the table height to fit its header and all rows.
-        self.setFixedHeight(header_height + rows_height + 2 * self.frameWidth())
+        self._update_row_sizing()
