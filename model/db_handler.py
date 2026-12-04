@@ -183,7 +183,9 @@ class DBHandler:
             conn.commit()
         return True
 
-    def update_note(self, note_id: int, content: str):
+    def update_note(self, note_id: int, content: str, signature: str = ""):
+        if not signature or not signature.strip():
+            return False
         with self._connect() as conn:
             conn.execute(
                 """
@@ -191,7 +193,7 @@ class DBHandler:
                 SET Note = ?
                 WHERE NoteID = ?
                 """,
-                (content, note_id)
+                (content, note_id,)
             )
             conn.commit()
 

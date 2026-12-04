@@ -73,6 +73,15 @@ class NotesController:
         self.load_notes()                # Refresh the list and update amount of notes 
 
     def edit_note(self):
+        signature = self.note_panel.get_signature()
+        if not signature:
+            QMessageBox.warning(
+                self.note_panel,
+                "Missing signature",
+                "Please enter a signature before continuing."
+            )
+            return None
+        
         note_id = self.previous_notepanel.get_selected_note_id()
         if note_id is None or self.current_patient_id is None:
             return
