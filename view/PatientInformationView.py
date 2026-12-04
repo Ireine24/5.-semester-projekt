@@ -145,7 +145,7 @@ class PreviousNote(QFrame):
         self.title.setText(f"Previous notes ({len(notes)})")
         self.notes_list.clear()
         for note_id, content, created_at in notes:
-            item = QListWidgetItem(f"({created_at}, SIGNATURE)\n {content}")
+            item = QListWidgetItem(f"({created_at}\n {content}")
             item.setData(Qt.ItemDataRole.UserRole, note_id)  # Store the database ID invisibly on the list item
             self.notes_list.addItem(item)
             
