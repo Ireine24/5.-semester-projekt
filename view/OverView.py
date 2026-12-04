@@ -114,9 +114,9 @@ class CategoryButtonOverview(QFrame):
         layout.setSpacing(6)
 
         # Create and configure the title.
-        self.title = QLabel("Changes")
+        self.title = QLabel("<b>Changes</b> (no patient selected)")
         self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.title.setStyleSheet("font-size: 16px; font-weight: bold;")
+        self.title.setStyleSheet("font-size: 16px;")
         layout.addWidget(self.title)
 
         # Create a horizontal layout for the category buttons.
@@ -176,7 +176,7 @@ class CategoryButtonOverview(QFrame):
             self.title.setText(f"<b>Changes</b> from <b>{start_date}</b> to <b>{dates[-1]}</b>")
         else:
             # Display the default title when no dates are available.
-            self.title.setText("Changes")
+            self.title.setText("<b>Changes</b> (no patient selected)")
 
         # Update each category button with its percentage change.
         for category, button in self.category_buttons.items():
