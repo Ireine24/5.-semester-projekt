@@ -356,7 +356,7 @@ class StagePanel(QFrame):
         """)
         
         # Placeholder stage prediction (later this should be loaded from the model)
-        self.stage_box = QLabel("Stage -\n")
+        self.stage_box = QLabel("Stage -\n -")
         self.stage_box.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         # Background color for stage classification is white prior to patient selection
