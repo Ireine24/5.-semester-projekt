@@ -26,11 +26,13 @@ from PyQt6.QtWidgets import (
     QScrollArea,
     QListWidget, # with this a list of scrollable items can be made
     QListWidgetItem, # This is an object repræsenting af single element (row) in the QListWidget
-    QSizePolicy
+    QSizePolicy,
+    QStyle,
+    QStyleOptionButton
 )
 
 from PyQt6.QtCore import Qt, QDate, pyqtSignal, QObject, QPoint, QTimer
-from PyQt6.QtGui import QFont, QColor
+from PyQt6.QtGui import QFont, QColor, QPainter
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
@@ -43,3 +45,5 @@ import re
 import pickle
 import pandas as pd
 import traceback
+from statistics import mean
+import colorsys

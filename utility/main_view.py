@@ -1,10 +1,11 @@
 from bibli import *
 
-from view.PatientInformationView import PatientInformationView, PreviousNote, Note
-from view.SearchBarView import SearchBarView
-from view.OverView import OverView, CategoryButtonOverview, CategoryTimelineWidget
-from view.MRIPanelView import SettingsPanelView, MRISequencePanel, ProbabilityPanel, ProbabilityExplanation, StagePanel, StageExplanation, DurationPanel
-from view.ExploreView import ExploreView
+from modules.explore.explore_view import ExploreView
+from modules.notes.notes_view import Note, PreviousNote
+from modules.overview.overview_view import OverView
+from modules.patient_information.patient_information_view import PatientInformationView
+from modules.searchbar.searchbar_view import SearchBarView
+from utility.settings_panel_view import SettingsPanelView
 
 
 
@@ -52,6 +53,7 @@ class MainView(QMainWindow):
         main_window_layout = QVBoxLayout()
         #Remove the default margin around the main window, allowing widgets to extend to the edges of the window.
         main_window_layout.setContentsMargins(0, 0, 0, 0) 
+        main_window_layout.setSpacing(0)
         upper_layout = QHBoxLayout()
         upper_layout.addWidget(self.search_bar)
         main_window_layout.addLayout(upper_layout)
@@ -67,12 +69,9 @@ class MainView(QMainWindow):
         self.note_panel = Note()
         
         #Fix formatting of Patient information, Previous notes and Note panels
-        self.patient_panel.setStyleSheet("border: none;")
-        self.patient_panel.setContentsMargins(0, 0, 0, 0)
-        self.previous_notepanel.setStyleSheet("border: none;")
-        self.previous_notepanel.setContentsMargins(0, 0, 0, 0)
-        self.note_panel.setStyleSheet("border: none;")
-        self.note_panel.setContentsMargins(0, 0, 0, 0)
+        for panel in (self.patient_panel, self.previous_notepanel, self.note_panel):
+            panel.setStyleSheet("border: none;")
+            panel.setContentsMargins(0, 0, 0, 0)
 
         left_layout.addWidget(self.patient_panel, 0)       # fixed placing top
         left_layout.addWidget(self.previous_notepanel, 0)  # 1 filles space between patient panel and notepanel
@@ -169,15 +168,6 @@ class MainView(QMainWindow):
         middle_layout.addWidget(self.header_divider)
         middle_layout.addWidget(self.stacked_widget)
 
-# makes the app go to the selected page overview og explore
-# lambda makes app stay on selected button connected to either overview or explore. page not selectet dont run in background
-        self.overview_btn.clicked.connect(
-            self._show_overview)
-        
-        self.explore_btn.clicked.connect(
-            self._show_explore)
-        
-
 # --------------------------------------------------------------------------
 # right side section
         right_layout = QVBoxLayout()
@@ -186,11 +176,15 @@ class MainView(QMainWindow):
 
         right_layout.addWidget(self.mri_panel)
 
+        main_layout.addLayout(left_layout, 23)
+        main_layout.addWidget(separator1)
+        main_layout.addLayout(middle_layout, 68)
+        main_layout.addWidget(separator2)
+        main_layout.addLayout(right_layout, 20)
+
 # --------------------------------------------------------------------------
 # adds all left, middle and right section under searchbar
         main_window_layout.addLayout(main_layout)
-        main_window_layout.setContentsMargins(0, 0, 0, 0)
-        main_window_layout.setSpacing(0)
 
 # putts all layout on central widget
         central_widget.setLayout(main_window_layout)
@@ -198,18 +192,20 @@ class MainView(QMainWindow):
 # --------------------------------------------------------------------------
 # sizes of sections and seperaters/lines between the sections
 
-        main_layout.addLayout(left_layout, 23)
-        main_layout.addWidget(separator1)
-        main_layout.addLayout(middle_layout, 68)
-        main_layout.addWidget(separator2)
-        main_layout.addLayout(right_layout, 20)
+        
         QTimer.singleShot(0, self._update_tab_divider)
 
-    def _show_overview(self):
+    def show_overview(self):
+        self.overview_btn.setChecked(True)
         self.stacked_widget.setCurrentWidget(self.overview_page)
+        self.mri_panel.show_overview_panels()
+        self._update_tab_divider()
 
-    def _show_explore(self):
-        self.stacked_widget.setCurrentWidget(self.explore_page) 
+    def show_explore(self):
+        self.explore_btn.setChecked(True)
+        self.stacked_widget.setCurrentWidget(self.explore_page)
+        self.mri_panel.show_explore_panels()
+        self._update_tab_divider()
 
     def _update_tab_divider(self):
         # Finds the currently selected navigation button

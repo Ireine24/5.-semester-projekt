@@ -1,3 +1,13 @@
+from bibli import *
+
+DB_PATH = Path("dataset.db")
+ML_MODELS_DIR = Path("utility/ml_models")
+
+MRI_SEQUENCES = ("SSFSE", "FIESTA")
+DEFAULT_MRI_SEQUENCE = "SSFSE"
+
+DATE_FORMATS = ("%Y%m%d", "%d/%m/%Y")
+
 OVERVIEW_CATEGORIES = (
     "Fibrosis",
     "Endocrine Insufficiency",

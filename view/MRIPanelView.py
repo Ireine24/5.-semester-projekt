@@ -3,71 +3,6 @@ from PyQt6.QtGui import QPainter
 from PyQt6.QtWidgets import QStyle, QStyleOptionButton
 
 
-# Right-side MRI panel containing sequence selection
-class SettingsPanelView(QFrame):
-    def __init__(self):
-        super().__init__()
-
-        # Main layout for MRI panel
-        layout = QVBoxLayout()
-        layout.setContentsMargins(0, 0, 0, 0)
-
-        # Create widgets used in MRI panel
-        self.mri_sequence = MRISequencePanel()
-        self.probability = ProbabilityPanel()
-        self.stage = StagePanel()
-        self.duration = DurationPanel()
-        self.features_panel = FeatureSelectionPanel()
-
-        self.top_separator = self._create_separator()
-        self.explore_separator = self._create_separator()
-
-        # Add widgets to layout
-        layout.addWidget(self.mri_sequence)
-        layout.addWidget(self.top_separator)
-
-        layout.addWidget(self.probability)
-        layout.addWidget(self.stage)
-
-        layout.addWidget(self.duration)
-        layout.addWidget(self.explore_separator)
-        layout.addWidget(self.features_panel, stretch=1)
-        
-        layout.addStretch()
-        self.setLayout(layout)
-
-    def _create_separator(self):
-        # Horizontal separator line between sequence selection and prediction results
-        line = QFrame()
-        line.setFrameShape(QFrame.Shape.HLine)
-        line.setFrameShadow(QFrame.Shadow.Plain)
-        line.setFixedHeight(1)
-        line.setStyleSheet("""
-            QFrame {
-                background-color: black;
-                border: none;
-            }
-        """)
-        return line
-   
-    #Shows ProbabilityPanel and StagePanel when user is on Overview page
-    def showOverviewPanels(self):
-        self.probability.show()
-        self.stage.show()
-        self.duration.hide()
-        self.explore_separator.hide()
-        self.features_panel.hide()
-    
-    #Hides ProbabilityPanel and StagePanel when user is on Explore page
-    def showExplorePanels(self):
-        self.probability.hide()
-        self.stage.hide()
-        self.duration.show()
-        self.explore_separator.show()
-        self.features_panel.show()
-
-
-
 # ----------------------------------mri_sequence-------------------------------------------
 #Allows the user to switch between SSFSE and FIESTA sequences
 class MRISequencePanel(QFrame):
@@ -573,19 +508,7 @@ class DurationPanel(QFrame):
 
 
 # -------------------------------------Features/checkboxes-----------------------------------------
-class BorderedFeatureCheckBox(QCheckBox):
-    def paintEvent(self, event):
-        super().paintEvent(event)
 
-        option = QStyleOptionButton()
-        self.initStyleOption(option)
-        indicator = self.style().subElementRect(
-            QStyle.SubElement.SE_CheckBoxIndicator, option, self
-        )
-        painter = QPainter(self)
-        painter.setPen(QColor("gray"))
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawRect(indicator.adjusted(0, 0, -1, -1))
 
 
 class FeatureSelectionPanel(QFrame):
