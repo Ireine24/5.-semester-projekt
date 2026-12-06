@@ -102,6 +102,9 @@ class ExploreModel:
             return []
         return list(self.all_data.get("Examinations", []))
 
+    def has_patient_data(self) -> bool:
+        return self.current_patient_id is not None
+
     def get_available_dates(self) -> list[str]:
         return list(self.examinations.keys())
 

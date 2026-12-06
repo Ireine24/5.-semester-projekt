@@ -1,5 +1,7 @@
 from bibli import *
 
+from modules.utility.widgets import show_message_box
+
 class ProbabilityPanel(QFrame):
     explain_requested = pyqtSignal()
 
@@ -55,8 +57,9 @@ class ProbabilityPanel(QFrame):
         self._set_default_style()
 
     def show_no_patient_message(self):
-        QMessageBox.information(
+        show_message_box(
             self,
+            QMessageBox.Icon.Information,
             "No Patient Selected",
             "Please select a patient first.",
         )
@@ -201,8 +204,9 @@ class StagePanel(QFrame):
         self._set_default_style()
 
     def show_no_patient_message(self):
-        QMessageBox.information(
+        show_message_box(
             self,
+            QMessageBox.Icon.Information,
             "No Patient Selected",
             "Please select a patient first.",
         )

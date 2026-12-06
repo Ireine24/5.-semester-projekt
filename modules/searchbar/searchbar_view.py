@@ -1,5 +1,7 @@
 from bibli import *
 
+from modules.utility.widgets import show_message_box
+
 class SearchBarView(QFrame):
     search_submitted = pyqtSignal(str)
 
@@ -37,4 +39,9 @@ class SearchBarView(QFrame):
         self.search_input.clear()
 
     def show_error(self, message: str):
-        QMessageBox.warning(self, "Invalid Patient ID", message)
+        show_message_box(
+            self,
+            QMessageBox.Icon.Warning,
+            "Invalid Patient ID",
+            message,
+        )

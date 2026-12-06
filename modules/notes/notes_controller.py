@@ -30,6 +30,7 @@ class NotesController:
 
     def save_note(self):
         if self.model.current_patient_id is None:
+            self.note_view.show_no_patient_message()
             return
 
         signature = self._get_valid_signature()

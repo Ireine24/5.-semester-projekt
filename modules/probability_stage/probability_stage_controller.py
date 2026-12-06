@@ -18,7 +18,7 @@ class ProbabilityStageController:
         self.model.set_sequence(sequence)
 
         if not self.model.has_patient_data():
-            self.probability_view.show_no_patient_message()
+            self.probability_view.clear_probability()
             return
 
         self._refresh_probability()

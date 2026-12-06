@@ -130,10 +130,10 @@ class ExploreView(QWidget):
             self.table_widget.set_expanded(show_table)
 
     def update_date_range(self, dates: list[str]):
-        if not dates:
-            self.date_range_label.setText("<b>Changes</b> (no dates selected)")
-        elif len(dates) == 1:
-            self.date_range_label.setText(f"<b>Baseline</b> {dates[0]}")
+        if len(dates) < 2:
+            self.date_range_label.setText(
+                "<b>Changes</b> from (Not enough examinations selected)"
+            )
         else:
             self.date_range_label.setText(
                 f"<b>Changes</b> from <b>{dates[0]}</b> to <b>{dates[-1]}</b>"
@@ -193,11 +193,11 @@ class RadiomicsGraphWidget(QWidget):
 
         all_values: list[float] = []
 
-        if len(dates) == 1 and series:
+        if len(dates) < 2:
             ax.text(
                 0.5,
                 0.5,
-                "Select more dates in the panel on the right",
+                "Not enough examinations selected",
                 transform=ax.transAxes,
                 ha="center",
                 va="center",
@@ -410,7 +410,7 @@ class RadiomicsTableWidget(QTableWidget):
         self.setRowCount(len(row_dates))
         self.setColumnCount(1 + feature_columns)
 
-        headers = ["Date:" if has_dates else "-"]
+        headers = ["Date:"]
         headers.extend(f"{feature}\n[Δ%]" for feature in features)
         if not has_features:
             headers.append("-")
@@ -493,17 +493,26 @@ class DurationPanel(QFrame):
         """)
         layout.addWidget(title)
 
+        self.no_data_label = QLabel("No available data")
+        self.no_data_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.no_data_label)
+
         self.checkbox_layout = QVBoxLayout()
         layout.addLayout(self.checkbox_layout)
 
         self.examination_checkboxes: dict[int, QCheckBox] = {}
         self.setLayout(layout)
 
-    def set_examinations(self, examinations: list):
+    def set_examinations(
+        self,
+        examinations: list,
+        has_patient_data: bool = False,
+    ):
         for checkbox in self.examination_checkboxes.values():
             self.checkbox_layout.removeWidget(checkbox)
             checkbox.deleteLater()
         self.examination_checkboxes.clear()
+        self.no_data_label.setVisible(not has_patient_data)
 
         for examination in examinations:
             examination_id = examination["ExaminationID"]

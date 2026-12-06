@@ -460,16 +460,22 @@ class CategoryTimelineTable(QTableWidget):
 
     def populate(self, rows: list[list[str]]):
         self.clear()
+        self.clearSpans()
         if not rows:
             self.setRowCount(1)
-            self.setColumnCount(1)
-            self.setHorizontalHeaderLabels(["-"])
-            self.horizontalHeader().setSectionResizeMode(
-                0, QHeaderView.ResizeMode.Stretch
-            )
+            self.setColumnCount(len(self.HEADERS))
+            self.setHorizontalHeaderLabels(self.HEADERS)
+            header = self.horizontalHeader()
+            header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+            for column in range(1, len(self.HEADERS)):
+                header.setSectionResizeMode(
+                    column, QHeaderView.ResizeMode.Stretch
+                )
+            self.setItem(0, 0, QTableWidgetItem("-"))
             item = QTableWidgetItem("No available data")
             item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-            self.setItem(0, 0, item)
+            self.setSpan(0, 1, 1, len(self.HEADERS) - 1)
+            self.setItem(0, 1, item)
             self._update_row_sizing()
             return
 

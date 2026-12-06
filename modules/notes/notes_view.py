@@ -1,5 +1,7 @@
 from bibli import *
 
+from modules.utility.widgets import show_message_box
+
 class PreviousNote(QFrame):
     def __init__(self):
         super().__init__()
@@ -259,8 +261,21 @@ class Note(QFrame):
         return self.signature.text().strip()
     
     def show_warning(self, title: str, message: str):
-        QMessageBox.warning(self, title, message)
+        show_message_box(
+            self,
+            QMessageBox.Icon.Warning,
+            title,
+            message,
+        )
     
+    def show_no_patient_message(self):
+        show_message_box(
+            self,
+            QMessageBox.Icon.Information,
+            "No Patient Selected",
+            "Please select a patient first.",
+        )
+
     
     
     
