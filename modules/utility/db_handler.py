@@ -1,6 +1,6 @@
 from bibli import *
 
-from utility.config import DB_PATH
+from modules.utility.config import DB_PATH
 
 
 class DBHandler:

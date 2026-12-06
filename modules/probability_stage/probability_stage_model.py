@@ -1,7 +1,7 @@
 from bibli import *
 
-from utility.config import DEFAULT_MRI_SEQUENCE, ML_MODELS_DIR, MRI_SEQUENCES
-from utility.helpers import clean_feature_name
+from modules.utility.config import DEFAULT_MRI_SEQUENCE, ML_MODELS_DIR, MRI_SEQUENCES
+from modules.utility.helpers import clean_feature_name
 
 class ProbabilityStageModel:
     def __init__(self):

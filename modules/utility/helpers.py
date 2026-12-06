@@ -1,6 +1,6 @@
 from bibli import *
 
-from utility.config import DATE_FORMATS
+from modules.utility.config import DATE_FORMATS
 
 # Method for converting the date in the database to a datetime objekt in python that can be plotted
 # It is needed to sort chronologically

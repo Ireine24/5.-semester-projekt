@@ -1,6 +1,6 @@
 from bibli import *
 
-from utility.widgets import BorderedFeatureCheckBox
+from modules.utility.widgets import BorderedFeatureCheckBox
 
 class FeatureSelectionPanel(QFrame):
     group_toggled = pyqtSignal(str, bool)

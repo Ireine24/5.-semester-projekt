@@ -1,6 +1,6 @@
 from bibli import *
 
-from utility.helpers import parse_date
+from modules.utility.helpers import parse_date
 
 class PatientInfoModel:
     def __init__(self):

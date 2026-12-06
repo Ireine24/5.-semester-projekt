@@ -1,6 +1,6 @@
 from bibli import *
 
-from utility.config import OVERVIEW_CATEGORIES, OVERVIEW_TABLE_HEADERS
+from modules.utility.config import OVERVIEW_CATEGORIES, OVERVIEW_TABLE_HEADERS
 
 class OverView(QWidget):
     category_selected = pyqtSignal(str)

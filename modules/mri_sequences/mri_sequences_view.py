@@ -1,6 +1,6 @@
 from bibli import *
 
-from utility.config import DEFAULT_MRI_SEQUENCE, MRI_SEQUENCES
+from modules.utility.config import DEFAULT_MRI_SEQUENCE, MRI_SEQUENCES
 
 #Allows the user to switch between SSFSE and FIESTA sequences
 class MRISequencePanel(QFrame):

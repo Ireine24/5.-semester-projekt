@@ -1,7 +1,7 @@
 import colorsys
 import random
 
-from utility.helpers import clean_feature_name
+from modules.utility.helpers import clean_feature_name
 
 class ParametersModel:
     DEFAULT_FEATURE_GROUPS = {

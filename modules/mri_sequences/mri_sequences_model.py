@@ -1,4 +1,4 @@
-from utility.config import DEFAULT_MRI_SEQUENCE, MRI_SEQUENCES
+from modules.utility.config import DEFAULT_MRI_SEQUENCE, MRI_SEQUENCES
 
 class MRISequenceModel:
     def __init__(

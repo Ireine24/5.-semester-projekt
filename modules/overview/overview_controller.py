@@ -1,6 +1,6 @@
 from bibli import *
 
-from utility.config import DEFAULT_MRI_SEQUENCE
+from modules.utility.config import DEFAULT_MRI_SEQUENCE
 
 class OverviewController(QObject):
     category_selected = pyqtSignal(str)

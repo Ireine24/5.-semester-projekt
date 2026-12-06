@@ -1,7 +1,7 @@
 from bibli import *
 
-from utility.config import DEFAULT_MRI_SEQUENCE
-from utility.helpers import (
+from modules.utility.config import DEFAULT_MRI_SEQUENCE
+from modules.utility.helpers import (
     calc_pct_change,
     clean_feature_name,
     normalize_date_str,

@@ -1,7 +1,7 @@
 from bibli import *
 
-DB_PATH = Path("dataset.db")
-ML_MODELS_DIR = Path("utility/ml_models")
+DB_PATH = Path("data/dataset.db")
+ML_MODELS_DIR = Path(__file__).resolve().parent / "ml_models"
 
 MRI_SEQUENCES = ("SSFSE", "FIESTA")
 DEFAULT_MRI_SEQUENCE = "SSFSE"

@@ -5,7 +5,7 @@ from modules.notes.notes_view import Note, PreviousNote
 from modules.overview.overview_view import OverView
 from modules.patient_information.patient_information_view import PatientInformationView
 from modules.searchbar.searchbar_view import SearchBarView
-from utility.settings_panel_view import SettingsPanelView
+from modules.utility.settings_panel_view import SettingsPanelView
 
 
 

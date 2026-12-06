@@ -1,7 +1,7 @@
 from bibli import *
 
-from utility.helpers import normalize_date_str
-from utility.widgets import BorderedFeatureCheckBox
+from modules.utility.helpers import normalize_date_str
+from modules.utility.widgets import BorderedFeatureCheckBox
 
 
 class ExploreView(QWidget):

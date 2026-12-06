@@ -12,9 +12,7 @@ from modules.parameters.parameters_controller import ParametersController
 from modules.parameters.parameters_model import ParametersModel
 from modules.patient_information.patient_information_controller import PatientInfoController
 from modules.patient_information.patient_information_model import PatientInfoModel
-from modules.probability_stage.probability_stage_controller import (
-    ProbabilityStageController,
-)
+from modules.probability_stage.probability_stage_controller import (ProbabilityStageController)
 from modules.probability_stage.probability_stage_model import ProbabilityStageModel
 from modules.searchbar.searchbar_controller import SearchBarController
 from modules.searchbar.searchbar_model import SearchBarModel

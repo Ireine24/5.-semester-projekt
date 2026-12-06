@@ -1,12 +1,12 @@
 from bibli import *
 from statistics import mean
 
-from utility.config import (
+from modules.utility.config import (
     DEFAULT_MRI_SEQUENCE,
     OVERVIEW_CATEGORIES,
     OVERVIEW_CATEGORY_COLORS,
 )
-from utility.helpers import calc_pct_change, parse_date
+from modules.utility.helpers import calc_pct_change, parse_date
 
 class OverviewModel:
     def __init__(self, initial_sequence: str = DEFAULT_MRI_SEQUENCE):
