@@ -230,7 +230,7 @@ class RadiomicsGraphWidget(QWidget):
             ax.text(
                 0.5,
                 0.5,
-                "Select features in the panel on the right",
+                "Select feature(s) in the panel on the right",
                 transform=ax.transAxes,
                 ha="center",
                 va="center",

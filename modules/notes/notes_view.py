@@ -2,6 +2,7 @@ from bibli import *
 
 from modules.utility.widgets import show_message_box
 
+
 class PreviousNote(QFrame):
     def __init__(self):
         super().__init__()
@@ -41,7 +42,7 @@ class PreviousNote(QFrame):
         self.notes_list.setVerticalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
         self.notes_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.notes_list.setTextElideMode(Qt.TextElideMode.ElideNone)
-        self.notes_list.setResizeMode(QListWidget.ResizeMode.Adjust)
+        self.notes_list.setSpacing(4)
         self.notes_list.setStyleSheet("""
             QListWidget {
                 border: none;
@@ -63,8 +64,6 @@ class PreviousNote(QFrame):
             item = QListWidgetItem(f"({created_at})\n {display_content}")
             item.setData(Qt.ItemDataRole.UserRole, note_id)  # Store the database ID invisibly on the list item
             self.notes_list.addItem(item)
-            
-
     def get_selected_note_id(self):
         # Return the database ID of the currently selected note, or None if nothing is selected
         selected_item = self.notes_list.currentItem()
