@@ -59,7 +59,7 @@ class CategoryButtonOverview(QFrame):
         layout.setContentsMargins(8, 4, 8, 4)
         layout.setSpacing(6)
 
-        self.title = QLabel("<b>Changes</b> (no patient selected)")
+        self.title = QLabel("<b>Changes</b> (No available data)")
         self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.title.setStyleSheet("font-size: 16px;")
         layout.addWidget(self.title)
@@ -106,7 +106,7 @@ class CategoryButtonOverview(QFrame):
                 f"<b>Changes</b> from <b>{start_date}</b> to <b>{dates[-1]}</b>"
             )
         else:
-            self.title.setText("<b>Changes</b> (no patient selected)")
+            self.title.setText("<b>Changes</b> (No available data)")
 
         for category, button in self.category_buttons.items():
             change = recent_changes.get(category)
@@ -460,6 +460,19 @@ class CategoryTimelineTable(QTableWidget):
 
     def populate(self, rows: list[list[str]]):
         self.clear()
+        if not rows:
+            self.setRowCount(1)
+            self.setColumnCount(1)
+            self.setHorizontalHeaderLabels(["-"])
+            self.horizontalHeader().setSectionResizeMode(
+                0, QHeaderView.ResizeMode.Stretch
+            )
+            item = QTableWidgetItem("No available data")
+            item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.setItem(0, 0, item)
+            self._update_row_sizing()
+            return
+
         self.setRowCount(len(rows))
         self.setColumnCount(len(self.HEADERS))
         self.setHorizontalHeaderLabels(self.HEADERS)

@@ -60,22 +60,22 @@ class MainView(QMainWindow):
 
 # --------------------------------------------------------------------------
 # left side section
-        left_layout = QVBoxLayout()
-        left_layout.setContentsMargins(0, 0, 0, 0)
-        left_layout.setSpacing(8) 
-
         self.patient_panel = PatientInformationView()
         self.previous_notepanel = PreviousNote()
         self.note_panel = Note()
+        self.note_panel.expand_toggled.connect(self._on_note_expanded)
         
         #Fix formatting of Patient information, Previous notes and Note panels
         for panel in (self.patient_panel, self.previous_notepanel, self.note_panel):
             panel.setStyleSheet("border: none;")
             panel.setContentsMargins(0, 0, 0, 0)
 
-        left_layout.addWidget(self.patient_panel, 0)       # fixed placing top
-        left_layout.addWidget(self.previous_notepanel, 0)  # 1 filles space between patient panel and notepanel
-        left_layout.addWidget(self.note_panel, 0)          # fixed placing buttom
+        self.left_layout = QVBoxLayout()
+        self.left_layout.setContentsMargins(0, 0, 0, 0)
+        self.left_layout.setSpacing(8)
+        self.left_layout.addWidget(self.patient_panel, 0)
+        self.left_layout.addWidget(self.previous_notepanel, 1)
+        self.left_layout.addWidget(self.note_panel, 0)
 
 # --------------------------------------------------------------------------
 
@@ -176,7 +176,7 @@ class MainView(QMainWindow):
 
         right_layout.addWidget(self.mri_panel)
 
-        main_layout.addLayout(left_layout, 23)
+        main_layout.addLayout(self.left_layout, 23)
         main_layout.addWidget(separator1)
         main_layout.addLayout(middle_layout, 68)
         main_layout.addWidget(separator2)
@@ -206,6 +206,11 @@ class MainView(QMainWindow):
         self.stacked_widget.setCurrentWidget(self.explore_page)
         self.mri_panel.show_explore_panels()
         self._update_tab_divider()
+
+    def _on_note_expanded(self, expanded: bool):
+        self.previous_notepanel.notes_list.setVisible(not expanded)
+        self.left_layout.setStretch(1, 0 if expanded else 1)
+        self.left_layout.setStretch(2, 1 if expanded else 0)
 
     def _update_tab_divider(self):
         # Finds the currently selected navigation button

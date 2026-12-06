@@ -21,7 +21,7 @@ class PreviousNote(QFrame):
         content_layout.setContentsMargins(10, 0, 10, 0)
     
         # title
-        self.title = QLabel("Previous notes (0)")
+        self.title = QLabel("Notes (0)")
         self.title.setStyleSheet("""
             font-size: 14px;
             font-weight: bold;
@@ -36,6 +36,7 @@ class PreviousNote(QFrame):
 
         self.notes_list = QListWidget()
         self.notes_list.setWordWrap(True)
+        self.notes_list.setVerticalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
         self.notes_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.notes_list.setTextElideMode(Qt.TextElideMode.ElideNone)
         self.notes_list.setResizeMode(QListWidget.ResizeMode.Adjust)
@@ -53,10 +54,11 @@ class PreviousNote(QFrame):
         self.setLayout(layout)
 
     def set_notes(self, notes: list):
-        self.title.setText(f"Previous notes ({len(notes)})")
+        self.title.setText(f"Notes ({len(notes)})")
         self.notes_list.clear()
         for note_id, content, created_at in notes:
-            item = QListWidgetItem(f"({created_at}\n {content}")
+            display_content = re.sub(r"(?<=\w)(?=\w)", "\u00ad", content)
+            item = QListWidgetItem(f"({created_at})\n {display_content}")
             item.setData(Qt.ItemDataRole.UserRole, note_id)  # Store the database ID invisibly on the list item
             self.notes_list.addItem(item)
             
@@ -68,13 +70,28 @@ class PreviousNote(QFrame):
             return None
         return selected_item.data(Qt.ItemDataRole.UserRole)
     
+class NoteTextEdit(QTextEdit):
+    SCROLLBAR_BOTTOM_MARGIN = 34
+
+    def __init__(self):
+        super().__init__()
+        self.setViewportMargins(0, 0, 0, 34
+        )
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.verticalScrollBar().setFixedHeight(
+            max(1, self.contentsRect().height() - self.SCROLLBAR_BOTTOM_MARGIN)
+        )
+
+
 class Note(QFrame):
     save_requested = pyqtSignal()
     edit_requested = pyqtSignal()
     delete_requested = pyqtSignal()
+    expand_toggled = pyqtSignal(bool)
 
     DEFAULT_INPUT_HEIGHT = 130
-    EXPANDED_INPUT_HEIGHT = 250
     
     def __init__(self):
         super().__init__()
@@ -85,7 +102,8 @@ class Note(QFrame):
 
         # -----------------
         # add note buttom of left section
-        self.note_input = QTextEdit()
+        self.note_input = NoteTextEdit()
+        self._note_input_maximum_height = self.note_input.maximumHeight()
 
         self.note_input.setStyleSheet("""
             QTextEdit {
@@ -125,7 +143,7 @@ class Note(QFrame):
 
         note_container = QGridLayout()
         note_container.setContentsMargins(0, 0, 0, 0)
-        note_container.addWidget(self.note_input, 0, 0) # Place the note input in note_container
+        note_container.addWidget(self.note_input, 0, 0)
         note_container.addWidget(
             self.expand_button,
             0,
@@ -138,10 +156,10 @@ class Note(QFrame):
         # -----------------------------------------------------
 
         # add note buttom of left section
-        self.signature = QTextEdit()
+        self.signature = QLineEdit()
         
         self.signature.setStyleSheet("""
-            QTextEdit {
+            QLineEdit {
             border: 1px solid gray;
             background-color: white;
             color: black;
@@ -149,6 +167,7 @@ class Note(QFrame):
         """)
 
         self.signature.setPlaceholderText("Add signature")
+        self.signature.setFixedHeight(self.signature.sizeHint().height())
 
         self.save_button = QPushButton("Save")
         self.edit_button = QPushButton("Edit")
@@ -187,7 +206,12 @@ class Note(QFrame):
             """) 
             button_layout.addWidget(btn, 1)
 
-        main_layout.addStretch()  # pushes all widgets to the buttom of the main layout in note class
+        self.top_spacer = QWidget()
+        self.top_spacer.setSizePolicy(
+            QSizePolicy.Policy.Minimum,
+            QSizePolicy.Policy.Expanding,
+        )
+        main_layout.addWidget(self.top_spacer)
         main_layout.addWidget(self.signature)
         main_layout.addLayout(note_container)
         main_layout.addLayout(button_layout)  # under the buttons
@@ -209,19 +233,30 @@ class Note(QFrame):
         self.is_expanded = not self.is_expanded  # Flip the current expanded state
 
         if self.is_expanded:
-            self.note_input.setFixedHeight(self.EXPANDED_INPUT_HEIGHT)  # Expand the note field vertically
+            self.note_input.setMaximumHeight(self._note_input_maximum_height)
+            self.note_input.setSizePolicy(
+                QSizePolicy.Policy.Expanding,
+                QSizePolicy.Policy.Expanding,
+            )
+            self.top_spacer.hide()
             self.expand_button.setText("⤡")
             self.expand_button.setToolTip("Collapse note")
         else:
-            self.note_input.setFixedHeight(self.DEFAULT_INPUT_HEIGHT)   # Restore the default height
+            self.note_input.setFixedHeight(self.DEFAULT_INPUT_HEIGHT)
+            self.note_input.setSizePolicy(
+                QSizePolicy.Policy.Expanding,
+                QSizePolicy.Policy.Fixed,
+            )
+            self.top_spacer.show()
             self.expand_button.setText("⤢")
             self.expand_button.setToolTip("Expand note")
+        self.expand_toggled.emit(self.is_expanded)
 
     def set_note_text(self, text: str):
         self.note_input.setPlainText(text)
 
     def get_signature(self) -> str:
-        return self.signature.toPlainText().strip()
+        return self.signature.text().strip()
     
     def show_warning(self, title: str, message: str):
         QMessageBox.warning(self, title, message)

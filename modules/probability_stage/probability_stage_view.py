@@ -80,7 +80,7 @@ class ProbabilityExplanation(QDialog):
                 background-color: white;
             }
         """)
-        self.resize(700, 400)
+        self.resize(620, 370)
         layout = QVBoxLayout()
 
         if probability <= 0.50:
@@ -111,7 +111,7 @@ class ProbabilityExplanation(QDialog):
         explanation.setStyleSheet("color: black;")
         layout.addWidget(explanation)
 
-        figure = Figure(figsize=(7, 4))
+        figure = Figure(figsize=(6, 3.2))
         canvas = FigureCanvas(figure)
         ax = figure.add_subplot(111)
 
@@ -122,9 +122,10 @@ class ProbabilityExplanation(QDialog):
 
         ax.barh(feature_names, contributions, color=colors)
         ax.axvline(0, color="black")
-        ax.set_xlabel("Feature Contribution")
-        ax.set_title("Feature Importance")
-        figure.tight_layout()
+        ax.tick_params(axis="both", labelsize=8)
+        ax.set_xlabel("Feature Contribution", fontsize=9)
+        ax.set_title("Feature Importance", fontsize=10)
+        figure.tight_layout(pad=0.8)
 
         layout.addWidget(canvas)
         self.setLayout(layout)
@@ -221,7 +222,6 @@ class StageExplanation(QDialog):
                 background-color: white;
             }
         """)
-        self.resize(700, 400)
         layout = QVBoxLayout()
 
         if cambridge_score == 0:
@@ -262,3 +262,4 @@ class StageExplanation(QDialog):
         layout.addWidget(explanation)
 
         self.setLayout(layout)
+        self.adjustSize()

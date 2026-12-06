@@ -193,7 +193,18 @@ class RadiomicsGraphWidget(QWidget):
 
         all_values: list[float] = []
 
-        if only_one_examination:
+        if len(dates) == 1 and series:
+            ax.text(
+                0.5,
+                0.5,
+                "Select more dates in the panel on the right",
+                transform=ax.transAxes,
+                ha="center",
+                va="center",
+                color="#777777",
+                fontsize=11,
+            )
+        elif only_one_examination:
             ax.text(
                 0.5,
                 0.5,
@@ -219,7 +230,7 @@ class RadiomicsGraphWidget(QWidget):
             ax.text(
                 0.5,
                 0.5,
-                "Select one or more features in the panel on the right",
+                "Select features in the panel on the right",
                 transform=ax.transAxes,
                 ha="center",
                 va="center",
@@ -246,13 +257,15 @@ class RadiomicsGraphWidget(QWidget):
                     linewidth=1.8,
                     marker=marker_style,
                     markersize=5,
-                    label=feature_name,
+                    label=textwrap.fill(feature_name, width=20),
                     zorder=3,
                 )
 
             legend = ax.legend(
-                loc="upper left",
-                bbox_to_anchor=(1.03, 1.0),
+                loc="upper right",
+                bbox_to_anchor=(0.98, 0.98),
+                bbox_transform=self.figure.transFigure,
+                ncol=max(1, math.ceil(len(series) / 18)),
                 frameon=True,
                 edgecolor="#cccccc",
                 facecolor="white",
@@ -310,11 +323,23 @@ class RadiomicsGraphWidget(QWidget):
 
 
 class RadiomicsTableWidget(QTableWidget):
+    DATE_COLUMN_WIDTH = 120
+
     def __init__(self):
         super().__init__()
         self._min_row_height = 44
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        self.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAsNeeded
+        )
+        self.setHorizontalScrollMode(
+            QAbstractItemView.ScrollMode.ScrollPerPixel
+        )
+        self.setVerticalScrollMode(
+            QAbstractItemView.ScrollMode.ScrollPerPixel
+        )
+        self.setWordWrap(True)
         self.verticalHeader().setVisible(False)
         self.setShowGrid(True)
         self._apply_style(font_size=12)
@@ -363,12 +388,12 @@ class RadiomicsTableWidget(QTableWidget):
         else:
             if v_header.sectionResizeMode(0) != QHeaderView.ResizeMode.Fixed:
                 v_header.setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
-            for r in range(row_count):
-                target_h = (
-                    self._min_row_height + 6 if r == 0 else self._min_row_height
+            for row in range(row_count):
+                target_height = (
+                    self._min_row_height + 6 if row == 0 else self._min_row_height
                 )
-                if self.rowHeight(r) != target_h:
-                    self.setRowHeight(r, target_h)
+                if self.rowHeight(row) != target_height:
+                    self.setRowHeight(row, target_height)
 
     def populate(
         self,
@@ -377,10 +402,18 @@ class RadiomicsTableWidget(QTableWidget):
         rows: list[list[str]],
     ):
         self.clear()
-        self.setRowCount(len(dates))
-        self.setColumnCount(1 + len(features))
+        self.clearSpans()
+        has_dates = bool(dates)
+        has_features = bool(features)
+        row_dates = dates if has_dates else ["-"]
+        feature_columns = len(features) if has_features else 1
+        self.setRowCount(len(row_dates))
+        self.setColumnCount(1 + feature_columns)
 
-        headers = ["Date:"] + [f"{feat}\n[Δ%]" for feat in features]
+        headers = ["Date:" if has_dates else "-"]
+        headers.extend(f"{feature}\n[Δ%]" for feature in features)
+        if not has_features:
+            headers.append("-")
         self.setHorizontalHeaderLabels(headers)
 
         header = self.horizontalHeader()
@@ -388,14 +421,34 @@ class RadiomicsTableWidget(QTableWidget):
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
         )
         header.setMinimumHeight(54 if self._min_row_height > 44 else 44)
-        header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
-        for col in range(1, 1 + len(features)):
-            header.setSectionResizeMode(col, QHeaderView.ResizeMode.Stretch)
+        header.setStretchLastSection(False)
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
+        self.setColumnWidth(0, self.DATE_COLUMN_WIDTH)
+        for col in range(1, 1 + feature_columns):
+            header.setSectionResizeMode(
+                col, QHeaderView.ResizeMode.ResizeToContents
+            )
 
         bold_font = QFont()
         bold_font.setBold(True)
-        for row_idx, date_str in enumerate(dates):
-            date_text = f"{date_str}\nBaseline" if row_idx == 0 else date_str
+        if not has_dates and not has_features:
+            prompt = (
+                "Select date(s) and feature(s) in the panel on the right"
+            )
+        elif not has_dates:
+            prompt = "Select date(s) in the panel on the right"
+        elif not has_features:
+            prompt = "Select feature(s) in the panel on the right"
+        else:
+            prompt = None
+
+        for row_idx, date_str in enumerate(row_dates):
+            if not has_dates:
+                date_text = "-"
+            elif row_idx == 0:
+                date_text = f"{date_str}\nBaseline"
+            else:
+                date_text = date_str
             date_item = QTableWidgetItem(date_text)
             date_item.setFont(bold_font)
             date_item.setTextAlignment(
@@ -403,13 +456,23 @@ class RadiomicsTableWidget(QTableWidget):
             )
             self.setItem(row_idx, 0, date_item)
 
-            if row_idx < len(rows):
+            if prompt is not None:
+                if not has_dates and has_features and len(features) > 1:
+                    self.setSpan(row_idx, 1, 1, len(features))
+                prompt_item = QTableWidgetItem(prompt)
+                prompt_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                self.setItem(row_idx, 1, prompt_item)
+            elif row_idx < len(rows):
                 for col_idx, cell_text in enumerate(rows[row_idx], start=1):
                     item = QTableWidgetItem(cell_text)
                     item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                     self.setItem(row_idx, col_idx, item)
 
         self._update_row_sizing()
+        header.resizeSections(QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
+        self.setColumnWidth(0, self.DATE_COLUMN_WIDTH)
+        header.setStretchLastSection(True)
 
 
 class DurationPanel(QFrame):

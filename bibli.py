@@ -24,6 +24,7 @@ from PyQt6.QtWidgets import (
     QStackedWidget, #this can be used to put elements in fornt of one another (a box on another box on another box osv.)
     QButtonGroup,
     QScrollArea,
+    QScrollBar,
     QListWidget, # with this a list of scrollable items can be made
     QListWidgetItem, # This is an object repræsenting af single element (row) in the QListWidget
     QSizePolicy,
@@ -42,6 +43,7 @@ import sqlite3
 import math
 import random
 import re
+import textwrap
 import pickle
 import pandas as pd
 import traceback

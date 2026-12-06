@@ -129,6 +129,9 @@ class ExploreModel:
         self.selected_features = list(selected_features)
         self.feature_colors = dict(color_map)
 
+    def get_selected_features(self) -> list[str]:
+        return list(self.selected_features)
+
     @staticmethod
     def _format_raw_value(value: float) -> str:
         if value == int(value) and abs(value) >= 1000:

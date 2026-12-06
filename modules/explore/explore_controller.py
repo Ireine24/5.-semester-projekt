@@ -34,8 +34,13 @@ class ExploreController:
         filtered_dates = self.model.get_filtered_dates()
         plot_series = self.model.get_plot_series(dates=filtered_dates)
         valid_features = list(plot_series.keys())
+        table_features = (
+            valid_features
+            if filtered_dates
+            else self.model.get_selected_features()
+        )
         table_rows = self.model.get_table_rows(
-            selected_features=valid_features,
+            selected_features=table_features,
             dates=filtered_dates,
         )
         only_one_examination = self.model.is_single_examination()
@@ -45,5 +50,5 @@ class ExploreController:
             filtered_dates, plot_series, only_one_examination
         )
         self.explore_view.update_table(
-            filtered_dates, valid_features, table_rows
+            filtered_dates, table_features, table_rows
         )
