@@ -29,7 +29,7 @@ class NotesController:
         return signature
 
     def save_note(self):
-        if self.model.current_patient_id is None:
+        if not self.model.has_patient():
             self.note_view.show_no_patient_message()
             return
 
@@ -47,7 +47,7 @@ class NotesController:
             self.load_notes()
 
     def edit_note(self):
-        if self.model.current_patient_id is None:
+        if not self.model.has_patient():
             return
 
         signature = self._get_valid_signature()
@@ -66,7 +66,7 @@ class NotesController:
         self.note_view.set_save_button_text("Update")
 
     def delete_note(self):
-        if self.model.current_patient_id is None:
+        if not self.model.has_patient():
             return
 
         signature = self._get_valid_signature()

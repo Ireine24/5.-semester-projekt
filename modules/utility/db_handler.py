@@ -15,19 +15,19 @@ class DBHandler:
     # ------------------------------------------------------------------
     # Patient, Examinations & Radiomics
     # ------------------------------------------------------------------
-    def getAllData(self, patient_id: int) -> dict | None:
-        patient = self.getPatient(patient_id)
+    def get_all_data(self, patient_id: int) -> dict | None:
+        patient = self.get_patient(patient_id)
         if patient is None:
             return None
 
         return {
             "Patient": patient,
-            "Examinations": self.getExaminations(patient_id),
-            "Patient Notes": self.getPatientNote(patient_id),
-            "Radiomics": self.getRadiomics(patient_id),
+            "Examinations": self.get_examinations(patient_id),
+            "Patient Notes": self.get_patient_notes(patient_id),
+            "Radiomics": self.get_radiomics(patient_id),
         }
 
-    def getPatient(self, patient_id: int):
+    def get_patient(self, patient_id: int):
         with self._connect() as conn:
             cursor = conn.execute(
                 "SELECT PatientID, Gender FROM Patient WHERE PatientID = ?",
@@ -35,7 +35,7 @@ class DBHandler:
             )
             return cursor.fetchone()
 
-    def getExaminations(self, patient_id: int):
+    def get_examinations(self, patient_id: int):
         with self._connect() as conn:
             cursor = conn.execute(
                 """
@@ -47,7 +47,7 @@ class DBHandler:
             )
             return cursor.fetchall()
 
-    def getRadiomics(self, patient_id: int):
+    def get_radiomics(self, patient_id: int):
         with self._connect() as conn:
             cursor = conn.execute(
                 """
@@ -67,7 +67,7 @@ class DBHandler:
             )
             return cursor.fetchall()
 
-    def getFeatureGroups(self) -> dict[str, list[str]]:
+    def get_feature_groups(self) -> dict[str, list[str]]:
         with self._connect() as conn:
             cursor = conn.execute(
                 """
@@ -86,7 +86,7 @@ class DBHandler:
     # ------------------------------------------------------------------
     # Patient Notes & Physician Signature
     # ------------------------------------------------------------------
-    def getPatientNote(self, patient_id: int):
+    def get_patient_notes(self, patient_id: int):
         with self._connect() as conn:
             cursor = conn.execute(
                 """

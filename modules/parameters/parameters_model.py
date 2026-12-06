@@ -34,8 +34,8 @@ class ParametersModel:
         self.selected_features: set[str] = set()
 
     def _load_feature_groups(self) -> dict[str, list[str]]:
-        if self.db_handler is not None and hasattr(self.db_handler, "getFeatureGroups"):
-            raw_groups = self.db_handler.getFeatureGroups()
+        if self.db_handler is not None and hasattr(self.db_handler, "get_feature_groups"):
+            raw_groups = self.db_handler.get_feature_groups()
             cleaned_groups = {
                 group: [clean_feature_name(f) for f in features]
                 for group, features in raw_groups.items()

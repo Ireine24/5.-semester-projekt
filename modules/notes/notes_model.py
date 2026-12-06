@@ -8,6 +8,9 @@ class NotesModel:
         self.current_patient_id = patient_id
         self.editing_note_id = None
 
+    def has_patient(self) -> bool:
+        return self.current_patient_id is not None
+
     def validate_signature(self, signature):
         cleaned = signature.strip()
         if not cleaned:
@@ -37,7 +40,7 @@ class NotesModel:
         if self.current_patient_id is None:
             return None
 
-        notes = self.db_handler.getPatientNote(self.current_patient_id)
+        notes = self.db_handler.get_patient_notes(self.current_patient_id)
         current_text = next(
             (n["Note"] for n in notes if n["NoteID"] == note_id),
             None,

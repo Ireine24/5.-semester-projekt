@@ -16,7 +16,7 @@ class SearchBarModel:
             return None, None, self.INVALID_ID_MESSAGE
 
         # Retrieve all data
-        all_data = self.db_handler.getAllData(patient_id) # calls a method from db_handler.py
+        all_data = self.db_handler.get_all_data(patient_id)
 
         if all_data is None:
             return None, None, self.INVALID_ID_MESSAGE
