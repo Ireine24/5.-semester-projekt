@@ -1,0 +1,42 @@
+
+        for key in ("Patient", "Examinations", "Radiomics"):
+            assert key in data, f"Patient {patient_id} mangler nøglen '{key}'"
+            assert data[key], f"Patient {patient_id} har ingen data under '{key}'"
+
+        if patient_id == 5:
+            assert data["Patient Notes"], "Patient 5 har ingen data under 'Patient Notes'"        
+
+        
+        from PyQt6.QtCore import Qt  
+from modules.utility.db_handler import DBHandler
+
+
+def test_get_all_data():
+    """Test get_all_data function retrieves all patient data from all patients in the database."""
+    # Initialize the database handler and counters
+    db = DBHandler()
+    patient_id = 1  #starts verifying patient record exists from patient 1
+    found_patients = 0 #starts counting from 0 patientfound
+
+    # Loops through patient IDs in retrieved in get_all_data function 
+    while True:
+        
+        data = db.get_all_data(patient_id) #Fetch all data for the current patient ID
+
+        found_patients += 1 #Increments the count of verified patients by 1
+        patient_id += 1     #Advances to next patient by 1, for next iteration of loop
+
+        # Stop the loop when ID does not exist in the database
+        if data is None:
+            break
+
+        # Verify that all expected data keys are present when retrieving data for each patient
+        assert data["Patient"] is not None #looks for Patient key in data dictionary. If not None it excists
+        assert "Examinations" in data
+        assert "Patient Notes" in data
+        assert "Radiomics" in data
+
+
+        for key in ("Patient", "Examinations", "Radiomics"):
+            assert key in data, f"Patient {patient_id} mangler nøglen '{key}'"
+            assert data[key], f"Patient {patient_id} har ingen data under '{key}'"
