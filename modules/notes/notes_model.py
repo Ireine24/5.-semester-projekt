@@ -32,9 +32,17 @@ class NotesModel:
     def get_notes(self):
         if self.current_patient_id is None:
             return []
-        
+
         rows = self.db_handler.get_all_notes(self.current_patient_id)
-        return [(row["NoteID"], row["Note"], row["CreatedAt"]) for row in rows]
+        notes = []
+        for row in rows:
+            created_at = row["CreatedAt"] or ""
+            if " - Updated" in created_at:
+                display_time = f"{created_at[:16]} - Updated"
+            else:
+                display_time = created_at[:16]
+            notes.append((row["NoteID"], row["Note"], display_time))
+        return notes
 
     def start_editing(self, note_id):
         if self.current_patient_id is None:

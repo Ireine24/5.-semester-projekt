@@ -102,17 +102,17 @@ class DBHandler:
         with self._connect() as conn:
             cursor = conn.execute(
                 """
-                SELECT NoteID, Note, CreatedAt
+                SELECT NoteID, Note, Signature, CreatedAt
                 FROM PatientNote
                 WHERE PatientID = ?
-                ORDER BY NoteID DESC
+                ORDER BY CreatedAt DESC, NoteID DESC
                 """,
                 (patient_id,),
             )
             return cursor.fetchall()
 
     def add_note(self, patient_id: int, content: str, signature: str):
-        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         with self._connect() as conn:
             conn.execute(
                 """
@@ -124,7 +124,7 @@ class DBHandler:
             conn.commit()
 
     def update_note(self, note_id: int, content: str, signature: str):
-        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S") + " - Updated"
         with self._connect() as conn:
             conn.execute(
                 """
