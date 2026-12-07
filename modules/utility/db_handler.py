@@ -124,14 +124,15 @@ class DBHandler:
             conn.commit()
 
     def update_note(self, note_id: int, content: str, signature: str):
+        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
         with self._connect() as conn:
             conn.execute(
                 """
                 UPDATE PatientNote
-                SET Note = ?, Signature = ?
+                SET Note = ?, Signature = ?, CreatedAt = ?
                 WHERE NoteID = ?
                 """,
-                (content, signature, note_id),
+                (content, signature, timestamp, note_id),
             )
             conn.commit()
 
