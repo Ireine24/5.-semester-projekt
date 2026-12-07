@@ -1,11 +1,11 @@
 from PyQt6.QtCore import Qt  # Brug Qt.LeftButton hvis du kører PyQt5
-from view.SearchBarView import SearchBarView  # Ret til dit eget fil- og klassenavn
-from model.db_handler import DBHandler
+from modules.searchbar.searchbar_view import SearchBarView  # Ret til dit eget fil- og klassenavn
+from modules.utility.db_handler import DBHandler
 
 
 
 def test_get_all_data():
-    """Test that getAllData retrieves valid data for all consecutive patients in the database."""
+    """Test that get_all_data retrieves valid data for all consecutive patients in the database."""
     # Initialize the database handler and counters
     db = DBHandler()
     patient_id = 1
@@ -14,7 +14,7 @@ def test_get_all_data():
     # Loop through patient IDs starting from 1 until no more patients are found
     while True:
         # Fetch all data for the current patient ID
-        data = db.getAllData(patient_id)
+        data = db.get_all_data(patient_id)
 
         # Stop the loop when we reach the first ID that does not exist in the database
         if data is None:

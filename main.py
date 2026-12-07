@@ -3,9 +3,9 @@ from PyQt6.QtWidgets import QApplication
 
 
 # imports classes from the folders
-from model.db_handler import DBHandler
-from view.MainView import MainView
-from controller.MainController import MainController
+from modules.utility.db_handler import DBHandler
+from modules.utility.main_view import MainView
+from modules.utility.main_controller import MainController
 
 
 

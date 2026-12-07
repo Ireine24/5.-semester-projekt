@@ -7,14 +7,11 @@ from PyQt6.QtWidgets import (
     QPushButton, #QPushButton is a clickable button widget that emits a clicked signal when pressed, triggering any connected function.
     QTextEdit,
     QMessageBox,
-    QDateEdit,
     QCheckBox,
     QDialog,
-    QComboBox,
     QAbstractItemView,
     QHeaderView,
     QTableWidget,
-    QInputDialog,
     QTableWidgetItem,
     QLineEdit, # with this a single-line text editing box can be made
     QHBoxLayout, #arrange widgets one beside the other horisontally and linearly 
@@ -26,12 +23,13 @@ from PyQt6.QtWidgets import (
     QScrollArea,
     QListWidget, # with this a list of scrollable items can be made
     QListWidgetItem, # This is an object repræsenting af single element (row) in the QListWidget
-    QSizePolicy
+    QSizePolicy,
+    QStyle,
+    QStyleOptionButton
 )
 
-from PyQt6.QtCore import Qt, QDate, pyqtSignal, QObject, QPoint, QTimer
-from PyQt6.QtGui import QFont, QColor
-import matplotlib.pyplot as plt
+from PyQt6.QtCore import Qt, pyqtSignal, QObject, QPoint, QTimer
+from PyQt6.QtGui import QFont, QColor, QPainter
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 from datetime import date, datetime
@@ -40,6 +38,8 @@ import sqlite3
 import math
 import random
 import re
+import textwrap
 import pickle
 import pandas as pd
-import traceback
+from statistics import mean
+import colorsys
