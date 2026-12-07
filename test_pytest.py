@@ -31,4 +31,4 @@ def test_get_all_data():
         patient_id += 1     #Advances to next patient by 1, for next iteration of loop
 
 # Verifies if 56 patients excists in retrieved data
-    assert found_patients == 56, f"Expected 56 patients, but found {found_patients}" 
+    assert found_patients == 56, f"Only found {found_patients}" 

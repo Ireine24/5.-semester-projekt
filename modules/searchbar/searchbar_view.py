@@ -27,6 +27,8 @@ class SearchBarView(QFrame):
         self.search_input.setFixedWidth(180)
         self.search_input.returnPressed.connect(self._on_return_pressed)
 
+        self.search_input.textChanged.connect(lambda text: print("Text in searchbar:", text))
+
         layout = QHBoxLayout()
         layout.addWidget(self.search_input)
         layout.addStretch()
@@ -45,3 +47,4 @@ class SearchBarView(QFrame):
             "Invalid Patient ID",
             message,
         )
+
