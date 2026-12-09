@@ -106,30 +106,27 @@ class ExploreView(QWidget):
         return header_widget
 
     def _toggle_expand(self, section: str):
-        if self._expanded_section == section:
-            self._expanded_section = None
-            self.graph_container.setVisible(True)
-            self.expand_graph_btn.setVisible(True)
-            self.separator.setVisible(True)
-            self.table_container.setVisible(True)
-            self.expand_graph_btn.setText("⤢")
-            self.expand_table_btn.setText("⤢")
-            self.table_widget.set_expanded(False)
-        else:
-            self._expanded_section = section
-            show_graph = section == "graph"
-            show_table = section == "table"
+        self._expanded_section = (
+            None if self._expanded_section == section else section
+        )
+        show_graph = self._expanded_section in (None, "graph")
+        show_table = self._expanded_section in (None, "table")
 
-            self.graph_container.setVisible(show_graph)
-            self.expand_graph_btn.setVisible(show_graph)
-            self.separator.setVisible(False)
-            self.table_container.setVisible(show_table)
+        self.graph_container.setVisible(show_graph)
+        self.expand_graph_btn.setVisible(show_graph)
+        self.separator.setVisible(self._expanded_section is None)
+        self.table_container.setVisible(show_table)
 
-            self.expand_graph_btn.setText("⤡" if show_graph else "⤢")
-            self.expand_table_btn.setText("⤡" if show_table else "⤢")
-            self.table_widget.set_expanded(show_table)
+        self.expand_graph_btn.setText(
+            "⤡" if self._expanded_section == "graph" else "⤢"
+        )
+        self.expand_table_btn.setText(
+            "⤡" if self._expanded_section == "table" else "⤢"
+        )
+        self.table_widget.set_expanded(self._expanded_section == "table")
 
-    def update_date_range(self, dates: list[str]):
+    def update_view(self, data: dict):
+        dates = data["dates"]
         if len(dates) < 2:
             self.date_range_label.setText(
                 "<b>Changes</b> from (Not enough examinations selected)"
@@ -139,21 +136,12 @@ class ExploreView(QWidget):
                 f"<b>Changes</b> from <b>{dates[0]}</b> to <b>{dates[-1]}</b>"
             )
 
-    def update_graph(
-        self,
-        dates: list[str],
-        series: dict[str, dict],
-        only_one_examination: bool = False,
-    ):
-        self.graph_widget.plot_features(dates, series, only_one_examination)
-
-    def update_table(
-        self,
-        dates: list[str],
-        features: list[str],
-        rows: list[list[str]],
-    ):
-        self.table_widget.populate(dates, features, rows)
+        self.graph_widget.plot_features(
+            dates, data["series"], data["only_one_examination"]
+        )
+        self.table_widget.populate(
+            dates, data["table_features"], data["rows"]
+        )
 
 
 class RadiomicsGraphWidget(QWidget):
@@ -193,18 +181,7 @@ class RadiomicsGraphWidget(QWidget):
 
         all_values: list[float] = []
 
-        if len(dates) < 2:
-            ax.text(
-                0.5,
-                0.5,
-                "Not enough examinations selected",
-                transform=ax.transAxes,
-                ha="center",
-                va="center",
-                color="#777777",
-                fontsize=11,
-            )
-        elif only_one_examination:
+        if only_one_examination:
             ax.text(
                 0.5,
                 0.5,
@@ -226,6 +203,17 @@ class RadiomicsGraphWidget(QWidget):
                 color="#777777",
                 fontsize=11,
             )
+        elif len(dates) < 2:
+            ax.text(
+                0.5,
+                0.5,
+                "Not enough examinations selected",
+                transform=ax.transAxes,
+                ha="center",
+                va="center",
+                color="#777777",
+                fontsize=11,
+            )
         elif not series:
             ax.text(
                 0.5,
@@ -238,7 +226,6 @@ class RadiomicsGraphWidget(QWidget):
                 fontsize=11,
             )
         else:
-            marker_style = "o" if len(dates) == 1 else None
             for feature_name, data in series.items():
                 values = data["values"]
                 color = data["color"]
@@ -255,7 +242,6 @@ class RadiomicsGraphWidget(QWidget):
                     ys,
                     color=color,
                     linewidth=1.8,
-                    marker=marker_style,
                     markersize=5,
                     label=textwrap.fill(feature_name, width=20),
                     zorder=3,
