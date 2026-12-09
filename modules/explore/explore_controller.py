@@ -1,24 +1,16 @@
 class ExploreController:
-    def __init__(self, explore_view, duration_view, model):
+    def __init__(self, explore_view, model):
         self.explore_view = explore_view
-        self.duration_view = duration_view
         self.model = model
 
-        self.duration_view.dates_changed.connect(self.set_selected_dates)
         self.refresh_view()
 
     def load_patient_data(self, all_data: dict | None, sequence: str):
         self.model.load_patient_data(all_data, sequence)
-        self.duration_view.set_examinations(
-            self.model.get_raw_examinations(),
-            self.model.has_patient_data(),
-        )
-        self.model.set_selected_dates(self.duration_view.get_selected_dates())
         self.refresh_view()
 
     def set_sequence(self, sequence: str):
         self.model.set_sequence(sequence)
-        self.model.set_selected_dates(self.duration_view.get_selected_dates())
         self.refresh_view()
 
     def set_selected_dates(self, selected_dates: list[str]):

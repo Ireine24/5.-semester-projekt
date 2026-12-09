@@ -12,10 +12,13 @@ from modules.parameters.parameters_controller import ParametersController
 from modules.parameters.parameters_model import ParametersModel
 from modules.patient_information.patient_information_controller import PatientInfoController
 from modules.patient_information.patient_information_model import PatientInfoModel
-from modules.probability_stage.probability_stage_controller import (ProbabilityStageController)
+from modules.probability_stage.probability_stage_controller import (
+    ProbabilityStageController,
+)
 from modules.probability_stage.probability_stage_model import ProbabilityStageModel
 from modules.searchbar.searchbar_controller import SearchBarController
 from modules.searchbar.searchbar_model import SearchBarModel
+
 
 class MainController(QObject):
     def __init__(self, view, db_handler):
@@ -68,10 +71,11 @@ class MainController(QObject):
             model=self.probability_stage_model,
         )
 
-        # 7. Parameters (Feature groups & features)
+        # 7. Parameters (Feature groups, features & duration)
         self.parameters_model = ParametersModel(db_handler=self.db_handler)
         self.parameters_controller = ParametersController(
             view=self.view.mri_panel.features_panel,
+            duration_view=self.view.mri_panel.duration,
             model=self.parameters_model,
         )
 
@@ -79,7 +83,6 @@ class MainController(QObject):
         self.explore_model = ExploreModel()
         self.explore_controller = ExploreController(
             explore_view=self.view.explore_page,
-            duration_view=self.view.mri_panel.duration,
             model=self.explore_model,
         )
 
@@ -93,7 +96,7 @@ class MainController(QObject):
 
         self._connect_signals()
         self.view.show_overview()
-        
+
     def _connect_signals(self):
         # Navigation tabs
         self.view.overview_btn.clicked.connect(self.view.show_overview)
@@ -107,6 +110,9 @@ class MainController(QObject):
         self.parameters_controller.parameters_changed.connect(
             self.explore_controller.set_selected_parameters
         )
+        self.parameters_controller.dates_changed.connect(
+            self.explore_controller.set_selected_dates
+        )
         self.overview_controller.category_selected.connect(
             self._on_overview_category_selected
         )
@@ -118,6 +124,7 @@ class MainController(QObject):
         self.notes_controller.set_patient(patient_id)
         self.overview_controller.set_patient_data(all_data)
         self.probability_stage_controller.update_patient_data(all_data, sequence)
+        self.parameters_controller.set_patient_data(all_data)
         self.explore_controller.load_patient_data(all_data, sequence)
 
     def _on_sequence_changed(self, sequence: str):

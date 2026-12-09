@@ -83,15 +83,6 @@ class ExploreModel:
         )
         self.examinations = {k: parsed[k] for k in sorted_keys}
 
-
-    def get_raw_examinations(self) -> list:
-        if not self.all_data:
-            return []
-        return list(self.all_data.get("Examinations", []))
-
-    def has_patient_data(self) -> bool:
-        return self.current_patient_id is not None
-
     def set_selected_dates(self, selected_dates: list[str]):
         available = set(self.examinations.keys())
         selected_norm = {

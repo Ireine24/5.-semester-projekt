@@ -1,7 +1,6 @@
 from bibli import *
-from modules.explore.explore_view import DurationPanel
 from modules.mri_sequences.mri_sequences_view import MRISequencePanel
-from modules.parameters.parameters_view import FeatureSelectionPanel
+from modules.parameters.parameters_view import FeatureSelectionPanel, DurationPanel
 from modules.probability_stage.probability_stage_view import (
     ProbabilityPanel,
     StagePanel,
