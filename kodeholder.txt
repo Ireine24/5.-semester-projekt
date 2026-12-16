@@ -1,4 +1,16 @@
 
+import pytest
+import shutil
+import sqlite3
+import pytest
+from modules.utility.db_handler import DBHandler, DB_PATH
+from datetime import date
+from modules.patient_information.patient_information_model import PatientInfoModel
+from modules.utility.helpers import parse_date
+from bibli import *
+from modules.searchbar.searchbar_model import SearchBarModel
+
+
         for key in ("Patient", "Examinations", "Radiomics"):
             assert key in data, f"Patient {patient_id} mangler nøglen '{key}'"
             assert data[key], f"Patient {patient_id} har ingen data under '{key}'"
@@ -40,3 +52,206 @@ def test_get_all_data():
         for key in ("Patient", "Examinations", "Radiomics"):
             assert key in data, f"Patient {patient_id} mangler nøglen '{key}'"
             assert data[key], f"Patient {patient_id} har ingen data under '{key}'"
+
+
+
+def test_add_note_updates_database(db_handler):
+    """
+    Test af kravet:
+    When saving a note, it updates the database.
+    """
+
+    # Eksisterende patient-id
+    patient_id = 1
+
+    # Gem en ny note i databasen
+    db_handler.add_note(
+        patient_id=patient_id,
+        content="Pytest note",
+        signature="MHB"
+    )
+
+    # Hent alle noter for patienten
+    notes = db_handler.get_patient_notes(patient_id)
+
+    # Bekræft at noten blev gemt
+    assert any(
+        note["Note"] == "Pytest note"
+        and note["Signature"] == "MHB"
+        for note in notes
+    )
+
+
+def test_update_note_updates_database(db_handler):
+    """
+    Test af kravet:
+    When editing a note, it updates the database.
+    """
+
+    patient_id = 1
+
+    # Opret først en note som senere skal opdateres
+    db_handler.add_note(
+        patient_id=patient_id,
+        content="Original note",
+        signature="MHB"
+    )
+
+    # Hent den senest oprettede note
+    note = db_handler.get_patient_notes(patient_id)[-1]
+    note_id = note["NoteID"]
+
+    # Opdater notens indhold
+    db_handler.update_note(
+        note_id=note_id,
+        content="Updated note",
+        signature="MHB"
+    )
+
+    # Hent noterne igen fra databasen
+    notes = db_handler.get_patient_notes(patient_id)
+
+    # Find den opdaterede note
+    updated_note = next(
+        n for n in notes
+        if n["NoteID"] == note_id
+    )
+
+    # Bekræft at databasen nu indeholder den nye tekst
+    assert updated_note["Note"] == "Updated note"
+
+    # Bekræft at update-metoden har markeret noten som opdateret
+    assert "Updated" in updated_note["CreatedAt"]
+
+
+def test_delete_note_updates_database(db_handler):
+    """
+    Test af kravet:
+    When deleting a note, it updates the database.
+    """
+
+    patient_id = 1
+
+    # Opret en note der efterfølgende slettes
+    db_handler.add_note(
+        patient_id=patient_id,
+        content="Delete this note",
+        signature="MHB"
+    )
+
+    # Find den nyoprettede note
+    note = db_handler.get_patient_notes(patient_id)[-1]
+    note_id = note["NoteID"]
+
+    # Slet noten
+    db_handler.delete_note(note_id)
+
+    # Hent noterne igen
+    notes = db_handler.get_patient_notes(patient_id)
+
+    # Bekræft at notens ID ikke længere findes i databasen
+    assert not any(
+        n["NoteID"] == note_id
+        for n in notes
+    )
+
+# Fixture som opretter et DBHandler-objekt, der kan bruges i alle tests
+@pytest.fixture
+def db_handler():
+    return DBHandler()
+
+
+
+
+def test_calculate_age_estimates_age_correctly():
+    """
+    Requirement:
+    Before the patient information is displayed, the patient age is estimated
+    based on the age at the first examination and the current year.
+    """
+
+    # Create an instance of the model containing the method under test
+    model = PatientInfoModel()
+
+    # Test data:
+    # Patient was 40 years old at the first examination in 2020
+    examinations = [
+        {
+            "AgeAtFollowUp": 40,
+            "Date": "20200101"
+        }
+    ]
+
+    # Expected age:
+    # Age at first examination + years elapsed since examination
+    expected_age = 40 + (date.today().year - 2020)
+
+    # Execute the method being tested
+    calculated_age = model.calculate_age(examinations)
+
+    # Verify that the calculated age matches the expected age
+    assert calculated_age == expected_age, (
+    f"Expected age {expected_age}, but got {calculated_age}"
+)
+
+
+
+from modules.mri_sequences.mri_sequences_view import MRISequenceView
+
+
+def test_sequence_selected_signal_emits_selected_sequence(qtbot):
+    widget = MRISequenceView(
+        sequences=("SSFSE", "FIESTA"),
+        default_sequence="SSFSE"
+    )
+
+    qtbot.addWidget(widget)
+
+    received = []
+
+    widget.sequence_selected.connect(received.append)
+
+    qtbot.mouseClick(
+        widget.sequence_buttons["FIESTA"],
+        Qt.LeftButton,
+    )
+
+    assert received == ["FIESTA"]
+
+
+
+
+
+
+def test_search_patient_saves_patient_data():
+    """
+    Test that search_patient saves the fetched patient data
+    when a valid patient ID is entered.
+    """
+
+    # Arrange:
+    # Create a database handler and a SearchBarModel instance.
+    db = DBHandler()
+    searchbar = SearchBarModel(db)
+
+    # Act:
+    # Search for a valid patient ID.
+    #we know that patient notes exist for patient ID 5
+    searchbar.search_patient("5")
+
+    # Assert:
+    # Verify that the patient ID is stored correctly.
+    assert searchbar.current_patient_id == 5
+
+
+    # Verify that the expected data categories exist.
+    assert searchbar.current_patient_data["Patient"]
+    assert searchbar.current_patient_data["Examinations"]
+    assert searchbar.current_patient_data["Radiomics"]
+    assert searchbar.current_patient_data["Patient Notes"] 
+
+
+
+
+
+      self.search_input.textChanged.connect(lambda text: print("Text in searchbox :", text ))

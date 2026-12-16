@@ -17,5 +17,5 @@ class MRISequenceController(QObject):
     def select_sequence(self, sequence: str):
         if self.model.set_sequence(sequence):
             current = self.model.get_current_sequence()
-            self.view.set_selected_sequence(current)
+            self.view.set_selected_sequence(current)         
             self.sequence_changed.emit(current)

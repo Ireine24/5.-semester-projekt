@@ -107,6 +107,8 @@ class MainView(QMainWindow):
         self.overview_btn = QPushButton("Overview")
         self.explore_btn = QPushButton("Explore")
 
+      
+
         # Only one page clicked at a time
         self.nav_group = QButtonGroup(self)
         self.nav_group.setExclusive(True)

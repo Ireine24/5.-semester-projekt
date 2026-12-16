@@ -113,7 +113,11 @@ class Note(QFrame):
             color: black;
             }
         """)
-        
+
+        self.note_input.textChanged.connect(
+            lambda: print("Text in notepanel:", self.note_input.toPlainText())
+        )
+
         self.note_input.setPlaceholderText("Add note")
         self.note_input.setFixedHeight(self.DEFAULT_INPUT_HEIGHT)   
 
@@ -157,7 +161,7 @@ class Note(QFrame):
         # -----------------------------------------------------
 
         # add note buttom of left section
-        self.signature = QLineEdit()
+        self.signature = QLineEdit()        
         
         self.signature.setStyleSheet("""
             QLineEdit {
@@ -170,6 +174,7 @@ class Note(QFrame):
         self.signature.setPlaceholderText("Add signature")
         self.signature.setFixedHeight(self.signature.sizeHint().height())
 
+
         self.save_button = QPushButton("Save")
         self.edit_button = QPushButton("Edit")
         self.delete_button = QPushButton("Delete")
@@ -177,6 +182,8 @@ class Note(QFrame):
         self.save_button.clicked.connect(self.save_requested.emit)
         self.edit_button.clicked.connect(self.edit_requested.emit)
         self.delete_button.clicked.connect(self.delete_requested.emit)
+
+        self.save_button.clicked.connect(lambda: print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] M3.3: Save klikket – signatur: '{self.get_signature()}', note: '{self.get_note_text()}'"))
         
         button_layout = QHBoxLayout()
         button_layout.setContentsMargins(0, 0, 0, 0)
