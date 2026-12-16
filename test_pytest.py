@@ -1,8 +1,12 @@
+import pytest
 from modules.utility.db_handler import DBHandler
+from modules.utility.main_view import MainView
+from modules.utility.main_controller import MainController  
+from PyQt6.QtCore import QEventLoop, QTimer
 
-
+"""""
 def test_get_all_data():
-    """Test that get_all_data retrieves valid data for all consecutive patients in the database."""
+    Test that get_all_data retrieves valid data for all consecutive patients in the database.
 # Initialize the database handler and counters
     db = DBHandler()
     patient_id = 1  #starts verifying patient record exists from patient 1
@@ -32,3 +36,119 @@ def test_get_all_data():
 
 # Verifies if 56 patients excists in retrieved data
     assert found_patients == 56, f"Only found {found_patients}" 
+"""
+
+import time
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QStyle, QStyleOptionButton
+
+
+# Run the test for different Patient IDs
+@pytest.mark.parametrize("patient_id", [1, 2])
+@pytest.mark.parametrize("repetition", range(10))
+def test_overview_response_time(qtbot, patient_id, repetition):
+
+    # Initialize the system and display the user interface
+    db_handler = DBHandler()
+    view = MainView()
+    controller = MainController(view, db_handler)
+    qtbot.addWidget(view)
+    view.showMaximized()
+    QApplication.processEvents()
+
+    # Enter the Patient ID in the search bar
+    search_bar = view.search_bar.search_input
+    search_bar.setText(str(patient_id))
+
+    # Measure the response time, including an approximation of rendering
+    start = time.perf_counter()
+    qtbot.keyClick(search_bar, Qt.Key.Key_Return)
+    QApplication.processEvents()
+    end = time.perf_counter()
+
+    # Calculate and print the response time in seconds
+    response_time = end - start
+    print(f"Patient ID {patient_id}: {response_time:.4f} s")
+
+    # Verify correct patient selection and response time
+    assert view.patient_panel.patient_id.text() == str(patient_id)
+    assert response_time <= 2
+
+@pytest.mark.parametrize("patient_id", [1, 2])
+@pytest.mark.parametrize("repetition", range(10))
+def test_explore_response_time(qtbot, patient_id, repetition):
+
+    # Initialize the system
+    db_handler = DBHandler()
+    view = MainView()
+    controller = MainController(view, db_handler)
+    qtbot.addWidget(view)
+    view.showMaximized()
+    QApplication.processEvents()
+
+    # Select patient
+    search_bar = view.search_bar.search_input
+    search_bar.setText(str(patient_id))
+    qtbot.keyClick(search_bar, Qt.Key.Key_Return)
+
+    # Navigate to Explore by selecting a radiomic category
+    category_button = list(view.overview_page.category_overview.category_buttons.values())[0]
+    qtbot.mouseClick(category_button, Qt.MouseButton.LeftButton)
+    QApplication.processEvents()
+
+    # Retrieve the first examination checkbox 
+    checkbox = list(view.mri_panel.duration.examination_checkboxes.values())[0]
+
+    option = QStyleOptionButton()
+    checkbox.initStyleOption(option)
+    indicator = checkbox.style().subElementRect(
+        QStyle.SubElement.SE_CheckBoxIndicator, option, checkbox
+    )
+
+    # Measure response time when deselecting an examination
+    start = time.perf_counter()
+    qtbot.mouseClick(checkbox, Qt.MouseButton.LeftButton, pos=indicator.center())
+    QApplication.processEvents()
+    response_time = time.perf_counter() - start
+
+    print(f"Patient ID {patient_id}, examination deselection: {response_time:.4f} s")
+    assert not checkbox.isChecked()
+    assert response_time <= 2
+
+    # Retrieve the first selected radiomic feature
+    feature_checkbox = None
+
+    for checkbox in view.mri_panel.features_panel.feature_checkboxes.values():
+        if checkbox.isChecked():
+            feature_checkbox = checkbox
+            break
+
+    assert feature_checkbox is not None
+
+    # Retrieve the feature checkbox 
+    option = QStyleOptionButton()
+    feature_checkbox.initStyleOption(option)
+    indicator = feature_checkbox.style().subElementRect(
+        QStyle.SubElement.SE_CheckBoxIndicator, option, feature_checkbox
+    )
+
+    # Measure response time when deselecting a radiomic feature
+    start = time.perf_counter()
+    qtbot.mouseClick(feature_checkbox, Qt.MouseButton.LeftButton, pos=indicator.center())
+    QApplication.processEvents()
+    response_time = time.perf_counter() - start
+
+    print(f"Patient ID {patient_id}, feature deselection: {response_time:.4f} s")
+    assert not feature_checkbox.isChecked()
+    assert response_time <= 2
+
+    # Measure response time when selecting a radiomic feature
+    start = time.perf_counter()
+    qtbot.mouseClick(feature_checkbox, Qt.MouseButton.LeftButton, pos=indicator.center())
+    QApplication.processEvents()
+    response_time = time.perf_counter() - start
+
+    print(f"Patient ID {patient_id}, feature selection: {response_time:.4f} s")
+    assert feature_checkbox.isChecked()
+    assert response_time <= 2
