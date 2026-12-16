@@ -2,15 +2,26 @@ from bibli import *
 
 class ParametersController(QObject):
     parameters_changed = pyqtSignal(list, dict)
+    dates_changed = pyqtSignal(list)
 
-    def __init__(self, view, model):
+    def __init__(self, view, duration_view, model):
         super().__init__()
         self.view = view
+        self.duration_view = duration_view
         self.model = model
 
         self.view.set_feature_groups(self.model.get_feature_groups())
         self.view.group_toggled.connect(self._on_group_toggled)
         self.view.feature_toggled.connect(self._on_feature_toggled)
+        self.duration_view.dates_changed.connect(self.dates_changed.emit)
+        
+    def set_patient_data(self, all_data: dict | None):
+        examinations = list(all_data.get("Examinations", [])) if all_data else []
+        has_patient = all_data is not None
+        self.duration_view.set_examinations(examinations, has_patient)
+        
+    def get_selected_dates(self) -> list[str]:
+        return self.duration_view.get_selected_dates()
 
     def select_group(self, group_name: str):
         self.model.select_only_group(group_name)

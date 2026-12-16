@@ -23,7 +23,7 @@ class ExploreModel:
         self,
         all_data: dict | None,
         sequence_type: str | None = None,
-    ) -> list[str]:
+    ):
         if sequence_type is not None:
             self.current_sequence_type = sequence_type.strip()
 
@@ -33,7 +33,7 @@ class ExploreModel:
             self.current_patient_id = None
             self.examinations = {}
             self.excluded_dates.clear()
-            return []
+            return
 
         new_patient_id = all_data["Patient"]["PatientID"]
         if new_patient_id != self.current_patient_id:
@@ -41,7 +41,6 @@ class ExploreModel:
 
         self.current_patient_id = new_patient_id
         self._rebuild_examinations()
-        return self.get_available_dates()
 
     def set_sequence(self, sequence_type: str) -> list[str]:
         self.current_sequence_type = sequence_type.strip()
@@ -50,7 +49,6 @@ class ExploreModel:
             return []
 
         self._rebuild_examinations()
-        return self.get_available_dates()
 
     def _rebuild_examinations(self):
         if not self.all_data:
@@ -79,50 +77,20 @@ class ExploreModel:
             feature_name = clean_feature_name(row["FeatureName"])
             parsed.setdefault(date_str, {})[feature_name] = float(val)
 
-        self.examinations = self._sort_examinations(parsed)
-
-    @staticmethod
-    def _sort_examinations(
-        exams: dict[str, dict[str, float]]
-    ) -> dict[str, dict[str, float]]:
         sorted_keys = sorted(
-            exams.keys(),
+            parsed.keys(),
             key=lambda d: parse_date(d) or datetime.min,
         )
-        return {k: exams[k] for k in sorted_keys}
-
-    def is_single_examination(self) -> bool:
-        return (
-            self.all_data is not None
-            and len(self.all_data.get("Examinations", [])) == 1
-        )
-
-    def get_raw_examinations(self) -> list:
-        if not self.all_data:
-            return []
-        return list(self.all_data.get("Examinations", []))
-
-    def has_patient_data(self) -> bool:
-        return self.current_patient_id is not None
-
-    def get_available_dates(self) -> list[str]:
-        return list(self.examinations.keys())
+        self.examinations = {k: parsed[k] for k in sorted_keys}
 
     def set_selected_dates(self, selected_dates: list[str]):
-        available = set(self.get_available_dates())
+        available = set(self.examinations.keys())
         selected_norm = {
             norm
             for d in selected_dates
             if (norm := normalize_date_str(d)) is not None
         }
         self.excluded_dates = available - selected_norm
-
-    def get_filtered_dates(self) -> list[str]:
-        return [
-            date_str
-            for date_str in self.get_available_dates()
-            if date_str not in self.excluded_dates
-        ]
 
     def set_selected_parameters(
         self,
@@ -131,9 +99,6 @@ class ExploreModel:
     ):
         self.selected_features = list(selected_features)
         self.feature_colors = dict(color_map)
-
-    def get_selected_features(self) -> list[str]:
-        return list(self.selected_features)
 
     @staticmethod
     def _format_raw_value(value: float) -> str:
@@ -149,30 +114,38 @@ class ExploreModel:
         sign = "-" if rounded < 0 else "+"
         return f"{sign} {abs(rounded)}%"
 
-    def get_plot_series(
-        self,
-        selected_features: list[str] | None = None,
-        dates: list[str] | None = None,
-    ) -> dict[str, dict]:
-        active_dates = self.get_filtered_dates() if dates is None else dates
-        features = (
-            self.selected_features if selected_features is None else selected_features
+    def build_explore_data(self) -> dict:
+        filtered_dates = [
+            date_str
+            for date_str in self.examinations.keys()
+            if date_str not in self.excluded_dates
+        ]
+        only_one_examination = (
+            self.all_data is not None
+            and len(self.all_data.get("Examinations", [])) == 1
         )
 
-        if not active_dates:
-            return {}
+        if not filtered_dates:
+            return {
+                "dates": [],
+                "series": {},
+                "table_features": list(self.selected_features),
+                "rows": [],
+                "only_one_examination": only_one_examination,
+            }
 
-        series = {}
-        baseline_date = active_dates[0]
+        baseline_date = filtered_dates[0]
+        valid_features = [
+            feature
+            for feature in self.selected_features
+            if feature in self.examinations.get(baseline_date, {})
+        ]
 
-        for feature in features:
-            if feature not in self.examinations.get(baseline_date, {}):
-                continue
-
+        series: dict[str, dict] = {}
+        for feature in valid_features:
             baseline_val = self.examinations[baseline_date][feature]
             pct_values = []
-
-            for date_str in active_dates:
+            for date_str in filtered_dates:
                 raw_val = self.examinations.get(date_str, {}).get(feature)
                 if raw_val is None:
                     pct_values.append(None)
@@ -185,28 +158,8 @@ class ExploreModel:
                 "color": self.feature_colors.get(feature, "#1d1a7a"),
             }
 
-        return series
-
-    def get_table_rows(
-        self,
-        selected_features: list[str] | None = None,
-        dates: list[str] | None = None,
-    ) -> list[list[str]]:
-        active_dates = self.get_filtered_dates() if dates is None else dates
-        features = (
-            self.selected_features if selected_features is None else selected_features
-        )
-
-        if not active_dates:
-            return []
-
-        baseline_date = active_dates[0]
-        valid_features = [
-            f for f in features if f in self.examinations.get(baseline_date, {})
-        ]
-
-        rows = []
-        for row_idx, date_str in enumerate(active_dates):
+        rows: list[list[str]] = []
+        for row_idx, date_str in enumerate(filtered_dates):
             row_cells = []
             for feature in valid_features:
                 curr_val = self.examinations.get(date_str, {}).get(feature)
@@ -215,7 +168,7 @@ class ExploreModel:
                 elif row_idx == 0:
                     row_cells.append(self._format_raw_value(curr_val))
                 else:
-                    prev_date = active_dates[row_idx - 1]
+                    prev_date = filtered_dates[row_idx - 1]
                     prev_val = self.examinations.get(prev_date, {}).get(feature)
                     if prev_val is None:
                         row_cells.append("-")
@@ -223,4 +176,11 @@ class ExploreModel:
                         pct = calc_pct_change(curr_val, prev_val)
                         row_cells.append(self._format_pct_delta(pct))
             rows.append(row_cells)
-        return rows
+
+        return {
+            "dates": filtered_dates,
+            "series": series,
+            "table_features": valid_features,
+            "rows": rows,
+            "only_one_examination": only_one_examination,
+        }

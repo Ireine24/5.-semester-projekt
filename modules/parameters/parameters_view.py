@@ -1,5 +1,6 @@
 from bibli import *
 
+from modules.utility.helpers import normalize_date_str
 from modules.utility.widgets import BorderedFeatureCheckBox
 
 class FeatureSelectionPanel(QFrame):
@@ -95,3 +96,64 @@ class FeatureSelectionPanel(QFrame):
                 item.widget().deleteLater()
             elif item.layout() is not None:
                 self._clear_layout(item.layout())
+                
+class DurationPanel(QFrame):
+    dates_changed = pyqtSignal(list)
+
+    def __init__(self):
+        super().__init__()
+
+        layout = QVBoxLayout()
+
+        title = QLabel("Duration")
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title.setStyleSheet("""
+            font-size: 14px;
+            font-weight: bold;
+            color: #000000;
+            text-align: center;
+        """)
+        layout.addWidget(title)
+
+        self.no_data_label = QLabel("No available data")
+        self.no_data_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.no_data_label)
+
+        self.checkbox_layout = QVBoxLayout()
+        layout.addLayout(self.checkbox_layout)
+
+        self.examination_checkboxes: dict[int, QCheckBox] = {}
+        self.setLayout(layout)
+
+    def set_examinations(
+        self,
+        examinations: list,
+        has_patient_data: bool = False,
+    ):
+        for checkbox in self.examination_checkboxes.values():
+            self.checkbox_layout.removeWidget(checkbox)
+            checkbox.deleteLater()
+        self.examination_checkboxes.clear()
+        self.no_data_label.setVisible(not has_patient_data)
+
+        for examination in examinations:
+            examination_id = examination["ExaminationID"]
+            raw_date = str(examination["Date"])
+            formatted_date = normalize_date_str(raw_date) or raw_date
+
+            checkbox = BorderedFeatureCheckBox(formatted_date)
+            checkbox.setChecked(True)
+            checkbox.toggled.connect(self._emit_selected_dates)
+
+            self.checkbox_layout.addWidget(checkbox)
+            self.examination_checkboxes[examination_id] = checkbox
+
+    def get_selected_dates(self) -> list[str]:
+        return [
+            checkbox.text().replace("&", "").strip()
+            for checkbox in self.examination_checkboxes.values()
+            if checkbox.isChecked()
+        ]
+
+    def _emit_selected_dates(self):
+        self.dates_changed.emit(self.get_selected_dates())
